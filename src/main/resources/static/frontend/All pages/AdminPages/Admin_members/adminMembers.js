@@ -373,19 +373,22 @@ function getInitials(name){
 }
 
 function getFilteredMembers(){
-    // Society ka founder khud "member" nahi hai (na koi use edit/delete kar
-    // sakta hai), isliye is list mein wo dikhta hi nahi.
-    const visible = membersData.filter(m => m.role !== 'Admin');
+    // Founder khud apni row members list mein nahi dekhta (khud ko edit/delete
+    // nahi kar sakta), lekin sub-admin aur resident ko founder ki row dikhti
+    // hai — bas woh hamesha list ke sabse upar pinned rehti hai.
+    const visible = membersData.filter(m => !(m.role === 'Admin' && isOwnRow(m)));
 
     const term = currentSearch.trim().toLowerCase();
-    if (!term) return visible;
-    return visible.filter(m =>
+    const filtered = !term ? visible : visible.filter(m =>
         m.name.toLowerCase().includes(term) ||
         m.email.toLowerCase().includes(term) ||
         m.phone.toLowerCase().includes(term) ||
         m.flat.toLowerCase().includes(term) ||
         (m.role && m.role.toLowerCase().includes(term))
     );
+
+    // Admin (founder) ki row, agar list mein ho, hamesha sabse upar pinned
+    return [...filtered].sort((a, b) => (a.role === 'Admin' ? -1 : 0) - (b.role === 'Admin' ? -1 : 0));
 }
 
 // Admin (society founder) -> gold, Sub-Admin (promoted) -> green, Resident -> blue
@@ -472,7 +475,7 @@ function renderMembersTable(){
     }
 
     document.getElementById('membersSubtitle').textContent =
-        `${membersData.filter(m => m.role !== 'Admin').length} residents across all wings`;
+        `${membersData.filter(m => !(m.role === 'Admin' && isOwnRow(m))).length} residents across all wings`;
 
     document.getElementById('membersCountInfo').textContent = `${filtered.length} members`;
 }
