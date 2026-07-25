@@ -2,6 +2,8 @@ package org.managementapp.entity;
 
 import jakarta.persistence.*;
 
+import java.time.LocalDate;
+
 @Entity
 @Table(name = "users")
 public class User {
@@ -40,6 +42,25 @@ public class User {
     @JoinColumn(name = "society_id")
     private Society society;
 
+    // Member's profession/work title — shown as "Occupation" column on the
+    // Admin Members page. Nullable since older rows won't have it.
+    @Column(name = "occupation")
+    private String occupation;
+
+    // Date the member joined the society — shown as "Joined date" column on
+    // the Admin Members page. Defaults to "today" at creation time (see
+    // @PrePersist below) so existing flows that don't set it explicitly still
+    // get a sensible value.
+    @Column(name = "joined_at")
+    private LocalDate joinedAt;
+
+    @PrePersist
+    public void prePersist() {
+        if (joinedAt == null) {
+            joinedAt = LocalDate.now();
+        }
+    }
+
     // Getters and Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -67,4 +88,10 @@ public class User {
 
     public Society getSociety() { return society; }
     public void setSociety(Society society) { this.society = society; }
+
+    public String getOccupation() { return occupation; }
+    public void setOccupation(String occupation) { this.occupation = occupation; }
+
+    public LocalDate getJoinedAt() { return joinedAt; }
+    public void setJoinedAt(LocalDate joinedAt) { this.joinedAt = joinedAt; }
 }

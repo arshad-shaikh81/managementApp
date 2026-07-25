@@ -121,20 +121,45 @@ document.addEventListener('click', function(){
 });
 
 // ================= MEMBERS SECTION =================
-const membersData = [
-    { name:"Amit Patel",    role:"Resident", phone:"+91 99870 33445", email:"amit.patel@yahoo.com",   flat:"B-302", occupation:"Business Owner",     joined:"20 Nov 2018", family:5, vehicle:"MH 43 EF 1290", emergency:"+91 99870 55667" },
-    { name:"Anita Desai",   role:"Resident", phone:"+91 99303 77889", email:"anita.desai@gmail.com",  flat:"C-203", occupation:"Professor",          joined:"10 Apr 2022", family:3, vehicle:"MH 12 AB 4521", emergency:"+91 99303 77890" },
-    { name:"Arjun Reddy",   role:"Resident", phone:"+91 98761 22345", email:"arjun.reddy@gmail.com",  flat:"B-201", occupation:"Product Manager",    joined:"14 Aug 2023", family:2, vehicle:"MH 04 CD 7788", emergency:"+91 98761 22346" },
-    { name:"Divya Krishnan",role:"Resident", phone:"+91 99304 88990", email:"divya.k@gmail.com",      flat:"C-304", occupation:"HR Consultant",      joined:"22 Jan 2024", family:4, vehicle:"MH 43 GH 3345", emergency:"+91 99304 88991" },
-    { name:"Kavita Iyer",   role:"Resident", phone:"+91 98330 99001", email:"kavita.iyer@gmail.com",  flat:"B-404", occupation:"Architect",          joined:"25 Sept 2020", family:3, vehicle:"MH 14 JK 9012", emergency:"+91 98330 99002" },
-    { name:"Meera Joshi",   role:"Resident", phone:"+91 98195 44556", email:"meera.joshi@gmail.com",  flat:"A-405", occupation:"Interior Designer",  joined:"8 Nov 2021", family:2, vehicle:"MH 43 LM 5567", emergency:"+91 98195 44557" },
-    { name:"Priya Menon",   role:"Resident", phone:"+91 98331 45678", email:"priya.menon@outlook.com",flat:"A-204", occupation:"Software Engineer",  joined:"1 Jul 2020", family:4, vehicle:"MH 02 NP 6634", emergency:"+91 98331 45679" },
-    { name:"Rajesh Sharma", role:"Admin",    phone:"+91 98200 11223", email:"rajesh.sharma@gmail.com",flat:"A-101", occupation:"Chartered Accountant",joined:"12 Mar 2019", family:5, vehicle:"MH 43 QR 1123", emergency:"+91 98200 11224" },
-    { name:"Sanjay Verma",  role:"Resident", phone:"+91 98111 22334", email:"sanjay.verma@gmail.com", flat:"C-102", occupation:"Doctor",             joined:"5 Feb 2021", family:3, vehicle:"MH 12 ST 2233", emergency:"+91 98111 22335" },
-    { name:"Neha Kapoor",   role:"Resident", phone:"+91 97654 33221", email:"neha.kapoor@gmail.com",  flat:"B-303", occupation:"Marketing Manager",  joined:"19 Jun 2022", family:2, vehicle:"MH 43 UV 4432", emergency:"+91 97654 33222" },
-    { name:"Vikram Malhotra",role:"Resident",phone:"+91 96543 21098", email:"vikram.malhotra@gmail.com", flat:"A-302", occupation:"Civil Engineer",  joined:"30 Sep 2019", family:4, vehicle:"MH 04 WX 1098", emergency:"+91 96543 21099" },
-    { name:"Pooja Nair",    role:"Resident", phone:"+91 95432 10987", email:"pooja.nair@gmail.com",   flat:"C-401", occupation:"Teacher",            joined:"11 Dec 2023", family:3, vehicle:"MH 14 YZ 0987", emergency:"+91 95432 10988" }
-];
+// Real data ab yahan se aati hai: GET /api/members (backed by MemberController +
+// UserRepository, scoped to the logged-in admin's society via JWT).
+const API_BASE = 'https://managementapp-38ex.onrender.com';
+let membersData = [];
+
+function authHeaders() {
+    const token = localStorage.getItem('token');
+    return token ? { 'Authorization': 'Bearer ' + token } : {};
+}
+
+async function fetchMembersFromAPI() {
+    const token = localStorage.getItem('token');
+    if (!token) {
+        showToast('Session expired. Please login again.');
+        return;
+    }
+    try {
+        const res = await fetch(`${API_BASE}/api/members`, {
+            method: 'GET',
+            headers: authHeaders()
+        });
+        if (!res.ok) {
+            const msg = await res.text().catch(() => '');
+            showToast(msg || 'Failed to load members.');
+            return;
+        }
+        membersData = await res.json();
+    } catch (err) {
+        showToast('Could not reach the server. Please try again.');
+    }
+}
+
+// Members list ko real data se load karke table render karta hai
+async function loadMembers() {
+    await fetchMembersFromAPI();
+    await occupationsReadyPromise; // race na ho isliye — occupation list overwrite hone se pehle wait
+    mergeMemberOccupationsIntoAutocomplete();
+    renderMembersTable();
+}
 
 // ================= API SIMULATION FOR OCCUPATIONS & EMAIL =================
 let allAvailableOccupations = [];
@@ -180,13 +205,20 @@ async function fetchOccupationsAPI() {
 async function initializeOccupations() {
     try {
         const apiOccupations = await fetchOccupationsAPI();
-        const fromMembers = membersData.map(m => m.occupation).filter(Boolean);
-        allAvailableOccupations = [...new Set([...apiOccupations, ...fromMembers])].sort((a, b) => a.localeCompare(b));
+        allAvailableOccupations = [...new Set(apiOccupations)].sort((a, b) => a.localeCompare(b));
     } catch (error) {
         console.error("Error fetching occupations:", error);
     }
 }
-initializeOccupations();
+const occupationsReadyPromise = initializeOccupations();
+
+// membersData load hone ke baad unke occupations bhi autocomplete list mein
+// merge kar deta hai (pehle ye sync hardcoded array se hota tha, ab async
+// fetch ke baad karna padta hai)
+function mergeMemberOccupationsIntoAutocomplete() {
+    const fromMembers = membersData.map(m => m.occupation).filter(Boolean);
+    allAvailableOccupations = [...new Set([...allAvailableOccupations, ...fromMembers])].sort((a, b) => a.localeCompare(b));
+}
 
 // Setup Occupation Autocomplete
 function setupOccupationAutocomplete(inputId, listId) {
@@ -327,13 +359,13 @@ function showToast(message) {
     }, 3500);
 }
 
-function getAdminCount(excludeName = null) {
-    return membersData.filter(m => m.role === 'Admin' && m.name !== excludeName).length;
+function getAdminCount(excludeId = null) {
+    return membersData.filter(m => m.role === 'Admin' && m.id !== excludeId).length;
 }
 
 // ================= TABLE RENDER LOGIC =================
 let currentSearch = "";
-let deletingMemberName = null;
+let deletingMemberId = null;
 
 function getInitials(name){
     return name
@@ -381,18 +413,18 @@ function renderMemberRow(m){
             <td class="occupation-cell">${m.occupation}</td>
             <td class="joined-cell">${m.joined}</td>
             <td class="actions-cell">
-                <button class="action-icon-btn view-btn" title="View" data-name="${m.name}">
+                <button class="action-icon-btn view-btn" title="View" data-id="${m.id}">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
                         <circle cx="12" cy="12" r="3"/>
                     </svg>
                 </button>
-                <button class="action-icon-btn edit-btn" title="Edit" data-name="${m.name}">
+                <button class="action-icon-btn edit-btn" title="Edit" data-id="${m.id}">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>
                     </svg>
                 </button>
-                <button class="action-icon-btn delete-btn" title="Delete" data-name="${m.name}">
+                <button class="action-icon-btn delete-btn" title="Delete" data-id="${m.id}">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="3 6 5 6 21 6"/>
                         <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
@@ -448,7 +480,7 @@ addMemberOverlay.addEventListener('click', function(e){
     if (e.target === addMemberOverlay) closeAddMemberModal();
 });
 
-addMemberForm.addEventListener('submit', function(e){
+addMemberForm.addEventListener('submit', async function(e){
     e.preventDefault();
 
     const isModeAdmin = document.getElementById('addRoleToggle').checked;
@@ -458,36 +490,41 @@ addMemberForm.addEventListener('submit', function(e){
     }
 
     const fullName = document.getElementById('addFullName').value.trim();
-    const email = document.getElementById('addEmail').value.trim() || 'N/A';
+    const email = document.getElementById('addEmail').value.trim();
     const flat = document.getElementById('addFlatNumber').value.trim();
     const occupation = document.getElementById('addOccupation').value.trim() || 'Resident';
 
     const role = isModeAdmin ? 'Admin' : 'Resident';
 
     const phoneVal = document.getElementById('addPhone').value.trim();
-    const phone = phoneVal ? `+91 ${phoneVal}` : 'N/A';
+    const phone = phoneVal ? `+91 ${phoneVal}` : '';
 
-    const today = new Date();
-    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    const formattedDate = `${today.getDate()} ${months[today.getMonth()]} ${today.getFullYear()}`;
+    try {
+        const res = await fetch(`${API_BASE}/api/members`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', ...authHeaders() },
+            body: JSON.stringify({ name: fullName, email, phone, flatNumber: flat, occupation, role })
+        });
 
-    membersData.unshift({
-        name: fullName,
-        role: role,
-        phone: phone,
-        email: email,
-        flat: flat,
-        occupation: occupation,
-        joined: formattedDate
-    });
+        if (!res.ok) {
+            const msg = await res.text().catch(() => '');
+            showToast(msg || 'Failed to add member.');
+            return;
+        }
 
-    if(occupation !== 'Resident' && !allAvailableOccupations.includes(occupation)){
-        allAvailableOccupations.push(occupation);
-        allAvailableOccupations.sort((a, b) => a.localeCompare(b));
+        const created = await res.json();
+        membersData.unshift(created);
+
+        if (occupation !== 'Resident' && !allAvailableOccupations.includes(occupation)) {
+            allAvailableOccupations.push(occupation);
+            allAvailableOccupations.sort((a, b) => a.localeCompare(b));
+        }
+
+        closeAddMemberModal();
+        renderMembersTable();
+    } catch (err) {
+        showToast('Could not reach the server. Please try again.');
     }
-
-    closeAddMemberModal();
-    renderMembersTable();
 });
 
 // ---------- View Member modal ----------
@@ -518,10 +555,10 @@ function closeViewMemberModal(){
 // ---------- Edit Member modal ----------
 const editMemberOverlay = document.getElementById('editMemberOverlay');
 const editMemberForm = document.getElementById('editMemberForm');
-let editingMemberName = null;
+let editingMemberId = null;
 
 function openEditMemberModal(member){
-    editingMemberName = member.name;
+    editingMemberId = member.id;
     document.getElementById('editFullName').value = member.name;
     document.getElementById('editEmail').value = member.email === 'N/A' ? '' : member.email;
 
@@ -548,31 +585,49 @@ function openEditMemberModal(member){
 
 function closeEditMemberModal(){
     editMemberOverlay.classList.remove('show');
-    editingMemberName = null;
+    editingMemberId = null;
 }
 
 // ---------- Delete Member modal ----------
 const deleteMemberOverlay = document.getElementById('deleteMemberOverlay');
 
-function openDeleteMemberModal(name){
-    deletingMemberName = name;
+function openDeleteMemberModal(id, name){
+    deletingMemberId = id;
     document.getElementById('deleteModalTitle').textContent = `Remove ${name}?`;
     deleteMemberOverlay.classList.add('show');
 }
 
 function closeDeleteMemberModal(){
     deleteMemberOverlay.classList.remove('show');
-    deletingMemberName = null;
+    deletingMemberId = null;
 }
 
 document.getElementById('deleteMemberCancelBtn').addEventListener('click', closeDeleteMemberModal);
-document.getElementById('deleteMemberConfirmBtn').addEventListener('click', function(){
-    if (deletingMemberName) {
-        const index = membersData.findIndex(m => m.name === deletingMemberName);
+document.getElementById('deleteMemberConfirmBtn').addEventListener('click', async function(){
+    if (deletingMemberId == null) {
+        closeDeleteMemberModal();
+        return;
+    }
+    const idToDelete = deletingMemberId;
+    try {
+        const res = await fetch(`${API_BASE}/api/members/${idToDelete}`, {
+            method: 'DELETE',
+            headers: authHeaders()
+        });
+        if (!res.ok) {
+            const msg = await res.text().catch(() => '');
+            showToast(msg || 'Failed to remove member.');
+            closeDeleteMemberModal();
+            return;
+        }
+        const index = membersData.findIndex(m => m.id === idToDelete);
         if (index !== -1) {
             membersData.splice(index, 1);
             renderMembersTable();
         }
+        showToast('Member removed.');
+    } catch (err) {
+        showToast('Could not reach the server. Please try again.');
     }
     closeDeleteMemberModal();
 });
@@ -585,24 +640,25 @@ deleteMemberOverlay.addEventListener('click', function(e){
 document.getElementById('membersTableBody').addEventListener('click', function(e){
     const viewBtn = e.target.closest('.view-btn');
     if (viewBtn) {
-        const name = viewBtn.getAttribute('data-name');
-        const member = membersData.find(m => m.name === name);
+        const id = Number(viewBtn.getAttribute('data-id'));
+        const member = membersData.find(m => m.id === id);
         if (member) openViewMemberModal(member);
         return;
     }
 
     const editBtn = e.target.closest('.edit-btn');
     if (editBtn) {
-        const name = editBtn.getAttribute('data-name');
-        const member = membersData.find(m => m.name === name);
+        const id = Number(editBtn.getAttribute('data-id'));
+        const member = membersData.find(m => m.id === id);
         if (member) openEditMemberModal(member);
         return;
     }
 
     const deleteBtn = e.target.closest('.delete-btn');
     if (deleteBtn) {
-        const name = deleteBtn.getAttribute('data-name');
-        openDeleteMemberModal(name);
+        const id = Number(deleteBtn.getAttribute('data-id'));
+        const member = membersData.find(m => m.id === id);
+        openDeleteMemberModal(id, member ? member.name : 'this member');
     }
 });
 
@@ -626,33 +682,56 @@ document.addEventListener('keydown', function(e){
     }
 });
 
-editMemberForm.addEventListener('submit', function(e){
+editMemberForm.addEventListener('submit', async function(e){
     e.preventDefault();
-    const member = membersData.find(m => m.name === editingMemberName);
+    const member = membersData.find(m => m.id === editingMemberId);
     if (!member) return;
 
     const isModeAdmin = document.getElementById('editRoleToggle').checked;
 
-    if (isModeAdmin && getAdminCount(editingMemberName) >= 3) {
+    if (isModeAdmin && getAdminCount(editingMemberId) >= 3) {
         showToast("Only 4 admins are allowed.");
         return;
     }
 
-    member.name = document.getElementById('editFullName').value.trim() || member.name;
-    member.email = document.getElementById('editEmail').value.trim() || 'N/A';
-
-    member.role = isModeAdmin ? 'Admin' : 'Resident';
+    const name = document.getElementById('editFullName').value.trim() || member.name;
+    const email = document.getElementById('editEmail').value.trim() || member.email;
+    const role = isModeAdmin ? 'Admin' : 'Resident';
 
     const phoneVal = document.getElementById('editPhone').value.trim();
-    member.phone = phoneVal ? `+91 ${phoneVal}` : 'N/A';
+    const phone = phoneVal ? `+91 ${phoneVal}` : member.phone;
 
-    member.flat = document.getElementById('editFlatNumber').value.trim();
-    member.occupation = document.getElementById('editOccupation').value.trim() || 'Resident';
+    const flat = document.getElementById('editFlatNumber').value.trim();
+    const occupation = document.getElementById('editOccupation').value.trim() || 'Resident';
 
-    closeEditMemberModal();
-    renderMembersTable();
+    try {
+        const res = await fetch(`${API_BASE}/api/members/${editingMemberId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', ...authHeaders() },
+            body: JSON.stringify({ name, email, phone, flatNumber: flat, occupation, role })
+        });
+
+        if (!res.ok) {
+            const msg = await res.text().catch(() => '');
+            showToast(msg || 'Failed to update member.');
+            return;
+        }
+
+        const updated = await res.json();
+        const index = membersData.findIndex(m => m.id === editingMemberId);
+        if (index !== -1) membersData[index] = updated;
+
+        if (occupation !== 'Resident' && !allAvailableOccupations.includes(occupation)) {
+            allAvailableOccupations.push(occupation);
+            allAvailableOccupations.sort((a, b) => a.localeCompare(b));
+        }
+
+        closeEditMemberModal();
+        renderMembersTable();
+    } catch (err) {
+        showToast('Could not reach the server. Please try again.');
+    }
 });
 
-// Initial render
-renderMembersTable();
-
+// Initial load — fetch real members from the backend and render them
+loadMembers();
