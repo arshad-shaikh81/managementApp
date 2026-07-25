@@ -230,8 +230,12 @@ function openViewMemberModal(member){
     roleEl.textContent = member.role || 'Resident';
     roleEl.className = 'member-role-tag ' + (member.role === 'Admin' ? 'role-admin' : 'role-resident');
 
-    document.getElementById('viewModalSub').textContent =
-        `Flat ${member.flat} · Member since ${member.joined}`;
+    // Split into two spans so CSS can force "Member since ..." onto its own line on small screens
+    const subEl = document.getElementById('viewModalSub');
+    subEl.innerHTML =
+        `<span class="sub-flat">Flat ${member.flat}</span>` +
+        `<span class="sub-joined">Member since ${member.joined}</span>`;
+
     document.getElementById('viewModalEmail').textContent = member.email;
     document.getElementById('viewModalPhone').textContent = member.phone;
     document.getElementById('viewModalOccupation').textContent = member.occupation;
