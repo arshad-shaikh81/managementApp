@@ -369,9 +369,13 @@ function getInitials(name){
 }
 
 function getFilteredMembers(){
+    // Society ka founder khud "member" nahi hai (na koi use edit/delete kar
+    // sakta hai), isliye is list mein wo dikhta hi nahi.
+    const visible = membersData.filter(m => m.role !== 'Admin');
+
     const term = currentSearch.trim().toLowerCase();
-    if (!term) return membersData;
-    return membersData.filter(m =>
+    if (!term) return visible;
+    return visible.filter(m =>
         m.name.toLowerCase().includes(term) ||
         m.email.toLowerCase().includes(term) ||
         m.phone.toLowerCase().includes(term) ||
@@ -421,13 +425,13 @@ function renderMemberRow(m){
             <td class="occupation-cell">${m.occupation}</td>
             <td class="joined-cell">${m.joined}</td>
             <td class="actions-cell">
-                ${!canManageRow(m) ? '<span class="actions-na" title="You do not have permission to manage this member">—</span>' : `
                 <button class="action-icon-btn view-btn" title="View" data-id="${m.id}">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
                         <circle cx="12" cy="12" r="3"/>
                     </svg>
                 </button>
+                ${!canManageRow(m) ? '<span class="actions-na" title="You do not have permission to manage this member">—</span>' : `
                 <button class="action-icon-btn edit-btn" title="Edit" data-id="${m.id}">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>
@@ -456,7 +460,7 @@ function renderMembersTable(){
     }
 
     document.getElementById('membersSubtitle').textContent =
-        `${membersData.length} residents across all wings`;
+        `${membersData.filter(m => m.role !== 'Admin').length} residents across all wings`;
 
     document.getElementById('membersCountInfo').textContent = `${filtered.length} members`;
 }
