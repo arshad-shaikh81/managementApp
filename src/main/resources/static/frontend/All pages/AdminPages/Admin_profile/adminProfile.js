@@ -47,6 +47,10 @@ function loadRealProfile() {
             syncProfileName(data.name || '');
             syncProfileEmail(data.email || '');
 
+            // Role badge ko real role se sync karo (Admin / Sub-Admin / Resident)
+            const roleBadgeTextEl = document.getElementById('profileRoleBadgeText');
+            if (roleBadgeTextEl) roleBadgeTextEl.textContent = data.role || 'Admin';
+
             // Saved profile photo dikhao (agar pehle se database me hai), warna default
             if (data.avatar) {
                 renderAvatarImage(data.avatar);

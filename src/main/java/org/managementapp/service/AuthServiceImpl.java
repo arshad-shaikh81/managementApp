@@ -132,11 +132,25 @@ public class AuthServiceImpl implements AuthService {
 
         Society society = user.getSociety();
 
+        // Members list (MemberController) jaisa hi logic: society ka founder
+        // (society.email == user.email, set at registration time) "Admin"
+        // dikhta hai, baaki jinka DB role "admin" hai (promoted members)
+        // "Sub-Admin" dikhte hain, aur baaki sab "Resident".
+        String displayRole;
+        if (society != null && society.getEmail() != null
+                && society.getEmail().equalsIgnoreCase(user.getEmail())) {
+            displayRole = "Admin";
+        } else if ("admin".equalsIgnoreCase(user.getRole())) {
+            displayRole = "Sub-Admin";
+        } else {
+            displayRole = "Resident";
+        }
+
         return new ProfileResponse(
                 user.getName(),
                 user.getEmail(),
                 user.getPhone(),
-                user.getRole(),
+                displayRole,
                 user.getFlatNumber(),
                 society != null ? society.getName() : null,
                 society != null ? society.getAddress() : null,
