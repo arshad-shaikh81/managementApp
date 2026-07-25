@@ -319,8 +319,8 @@ img, svg { max-width: 100%; }
     margin-bottom: 22px;
     flex-wrap: wrap;
 }
-.members-title { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
-.members-subtitle { font-size: 14px; color: var(--text-soft); margin-top: 4px; }
+.members-title { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; margin-left: 5px;}
+.members-subtitle { font-size: 14px; color: var(--text-soft); margin-top: 4px; margin-left: 5px;}
 
 .btn-add-member {
     display: flex;
@@ -627,7 +627,6 @@ img, svg { max-width: 100%; }
     border-radius: 18px;
     padding: 26px 28px;
     box-shadow: 0 20px 45px rgba(15, 23, 42, .18);
-    animation: modalPop .18s ease;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     position: relative;
 }
@@ -790,13 +789,9 @@ img, svg { max-width: 100%; }
     padding: 28px;
     position: relative;
     box-shadow: 0 24px 60px rgba(16,24,40,.35);
-    animation: modalPop .18s ease;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
 }
-@keyframes modalPop {
-    from { opacity: 0; transform: scale(.96) translateY(6px); }
-    to { opacity: 1; transform: scale(1) translateY(0); }
-}
+
 .modal-close-btn {
     position: absolute;
     top: 20px;
@@ -906,7 +901,6 @@ img, svg { max-width: 100%; }
     padding: 32px;
     position: relative;
     box-shadow: 0 24px 60px rgba(16,24,40,.35);
-    animation: modalPop .18s ease;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
 }
 .edit-modal-top {
@@ -962,7 +956,7 @@ img, svg { max-width: 100%; }
     box-shadow: 0 0 0 3px rgba(59,92,245,.15);
 }
 
-/* Edit Modal Phone Container Fixed Focus (Exact match with other edit fields) */
+/* Edit Modal Phone Container Fixed Focus */
 .edit-field .input-group {
     border: 1px solid var(--border);
     border-radius: 10px;
@@ -1035,7 +1029,6 @@ img, svg { max-width: 100%; }
     border-radius: 18px;
     padding: 26px 28px 24px 28px;
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.22);
-    animation: modalPop .15s ease;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
@@ -1210,6 +1203,25 @@ img, svg { max-width: 100%; }
 .toast-notification.show {
     bottom: 30px;
     opacity: 1;
+}
+
+/* ---------------- PERFECT FADE UP ANIMATION FIX ---------------- */
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modal-overlay.show .add-modal,
+.modal-overlay.show .edit-modal,
+.modal-overlay.show .view-modal,
+.modal-overlay.show .delete-modal {
+    animation: fadeUp 0.28s ease-out forwards;
 }
 
 @media (max-width: 560px){
