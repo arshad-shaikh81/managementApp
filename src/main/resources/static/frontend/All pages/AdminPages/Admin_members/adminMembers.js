@@ -125,6 +125,7 @@ document.addEventListener('click', function(){
 // UserRepository, scoped to the logged-in admin's society via JWT).
 const API_BASE = 'https://managementapp-38ex.onrender.com';
 let membersData = [];
+let currentUserRole = null; // 'Admin' | 'Sub-Admin' | 'Resident' — of the logged-in user
 
 function authHeaders() {
     const token = sessionStorage.getItem('token');
@@ -148,6 +149,12 @@ async function fetchMembersFromAPI() {
             return;
         }
         membersData = await res.json();
+
+        // Apna row dhoondh ke apna display role yaad rakho — isse decide hoga
+        // ke is user ko kis-kis row pe edit/delete dikhana hai.
+        const myEmail = (sessionStorage.getItem('email') || '').toLowerCase();
+        const me = membersData.find(m => (m.email || '').toLowerCase() === myEmail);
+        currentUserRole = me ? me.role : null;
     } catch (err) {
         showToast('Could not reach the server. Please try again.');
     }
@@ -380,6 +387,16 @@ function getRoleClass(role){
     return 'role-resident';
 }
 
+// Kisko is member ki row edit/delete karne ki permission hai (logged-in user
+// ke hisaab se): founder Admin ki row kabhi editable nahi (khud bhi nahi).
+// Sub-Admin apni ya kisi doosre Sub-Admin ki row edit/delete nahi kar sakta —
+// sirf founder Admin sub-admins ko manage kar sakta hai.
+function canManageRow(m){
+    if (m.role === 'Admin') return false;
+    if (m.role === 'Sub-Admin' && currentUserRole === 'Sub-Admin') return false;
+    return true;
+}
+
 function renderMemberRow(m){
     const roleClass = getRoleClass(m.role);
 
@@ -404,7 +421,7 @@ function renderMemberRow(m){
             <td class="occupation-cell">${m.occupation}</td>
             <td class="joined-cell">${m.joined}</td>
             <td class="actions-cell">
-                ${m.role === 'Admin' ? '<span class="actions-na" title="Society admin cannot be edited or removed">—</span>' : `
+                ${!canManageRow(m) ? '<span class="actions-na" title="You do not have permission to manage this member">—</span>' : `
                 <button class="action-icon-btn view-btn" title="View" data-id="${m.id}">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>

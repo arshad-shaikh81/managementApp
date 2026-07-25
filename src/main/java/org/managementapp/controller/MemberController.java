@@ -78,6 +78,12 @@ public class MemberController {
         return "admin".equalsIgnoreCase(role) || "sub-admin".equalsIgnoreCase(role);
     }
 
+    // Society ka founder wahi user hai jiska email, society.email se match
+    // karta hai (registration ke time set hota hai — AuthServiceImpl.registerSociety).
+    private boolean isFounder(User user, Society society) {
+        return society.getEmail() != null && society.getEmail().equalsIgnoreCase(user.getEmail());
+    }
+
     private MemberResponse toResponse(User u) {
         // Society ka founder (original admin) us user se pehchana jata hai jiska
         // email, society.email se match karta hai (set at registration time —
@@ -85,8 +91,7 @@ public class MemberController {
         // dikhega, chahe uski row members list me kahin bhi ho. Baaki jinka DB
         // role "admin" hai (promoted members) wo "Sub-Admin" dikhte hain.
         String displayRole;
-        if (u.getSociety() != null && u.getSociety().getEmail() != null
-                && u.getSociety().getEmail().equalsIgnoreCase(u.getEmail())) {
+        if (u.getSociety() != null && isFounder(u, u.getSociety())) {
             displayRole = "Admin";
         } else if ("admin".equalsIgnoreCase(u.getRole())) {
             displayRole = "Sub-Admin";
@@ -192,8 +197,12 @@ public class MemberController {
                 return ResponseEntity.status(404).body("Member not found in your society");
             }
 
-            if (society.getEmail() != null && society.getEmail().equalsIgnoreCase(member.getEmail())) {
+            if (isFounder(member, society)) {
                 return ResponseEntity.status(403).body("The society admin's own account cannot be edited here");
+            }
+
+            if ("admin".equalsIgnoreCase(member.getRole()) && !isFounder(admin, society)) {
+                return ResponseEntity.status(403).body("Only the society admin can manage sub-admins");
             }
 
             if (request.getName() != null && !request.getName().trim().isEmpty()) {
@@ -254,8 +263,12 @@ public class MemberController {
                 return ResponseEntity.status(404).body("Member not found in your society");
             }
 
-            if (society.getEmail() != null && society.getEmail().equalsIgnoreCase(member.getEmail())) {
+            if (isFounder(member, society)) {
                 return ResponseEntity.status(403).body("The society admin's own account cannot be removed");
+            }
+
+            if ("admin".equalsIgnoreCase(member.getRole()) && !isFounder(admin, society)) {
+                return ResponseEntity.status(403).body("Only the society admin can remove sub-admins");
             }
 
             userRepository.delete(member);
