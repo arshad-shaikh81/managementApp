@@ -567,8 +567,8 @@ function openViewMemberModal(member){
     roleEl.textContent = member.role || 'Resident';
     roleEl.className = 'member-role-tag ' + getRoleClass(member.role);
 
-    document.getElementById('viewModalSub').textContent =
-        `Flat ${member.flat} · Member since ${member.joined}`;
+    document.getElementById('viewModalSub').innerHTML =
+        `<span class="sub-flat">Flat ${member.flat}</span><span class="sub-dot"> · </span><span class="sub-joined">Member since ${member.joined}</span>`;
     document.getElementById('viewModalEmail').textContent = member.email;
     document.getElementById('viewModalPhone').textContent = member.phone;
     document.getElementById('viewModalOccupation').textContent = member.occupation;
