@@ -79,7 +79,20 @@ public class MemberController {
     }
 
     private MemberResponse toResponse(User u) {
-        String displayRole = "admin".equalsIgnoreCase(u.getRole()) ? "Sub-Admin" : "Resident";
+        // Society ka founder (original admin) us user se pehchana jata hai jiska
+        // email, society.email se match karta hai (set at registration time —
+        // see AuthServiceImpl.registerSociety). Isse founder hamesha "Admin"
+        // dikhega, chahe uski row members list me kahin bhi ho. Baaki jinka DB
+        // role "admin" hai (promoted members) wo "Sub-Admin" dikhte hain.
+        String displayRole;
+        if (u.getSociety() != null && u.getSociety().getEmail() != null
+                && u.getSociety().getEmail().equalsIgnoreCase(u.getEmail())) {
+            displayRole = "Admin";
+        } else if ("admin".equalsIgnoreCase(u.getRole())) {
+            displayRole = "Sub-Admin";
+        } else {
+            displayRole = "Resident";
+        }
         return new MemberResponse(
                 u.getId(),
                 u.getName(),

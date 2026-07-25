@@ -373,8 +373,15 @@ function getFilteredMembers(){
     );
 }
 
+// Admin (society founder) -> gold, Sub-Admin (promoted) -> green, Resident -> blue
+function getRoleClass(role){
+    if (role === 'Admin') return 'role-owner';
+    if (role === 'Sub-Admin') return 'role-admin';
+    return 'role-resident';
+}
+
 function renderMemberRow(m){
-    const roleClass = m.role === 'Sub-Admin' ? 'role-admin' : 'role-resident';
+    const roleClass = getRoleClass(m.role);
 
     return `
         <tr>
@@ -520,7 +527,7 @@ function openViewMemberModal(member){
 
     const roleEl = document.getElementById('viewModalRole');
     roleEl.textContent = member.role || 'Resident';
-    roleEl.className = 'member-role-tag ' + (member.role === 'Sub-Admin' ? 'role-admin' : 'role-resident');
+    roleEl.className = 'member-role-tag ' + getRoleClass(member.role);
 
     document.getElementById('viewModalSub').textContent =
         `Flat ${member.flat} · Member since ${member.joined}`;

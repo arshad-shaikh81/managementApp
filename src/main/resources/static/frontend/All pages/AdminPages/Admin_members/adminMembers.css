@@ -1168,6 +1168,12 @@ img, svg { max-width: 100%; }
     border: 1px solid #a7f3d0;
 }
 
+.role-owner {
+    background: #fffbeb;
+    color: #d97706;
+    border: 1px solid #fde68a;
+}
+
 /* ================= NORMAL TOAST NOTIFICATION ================= */
 .toast-notification {
     position: fixed;
