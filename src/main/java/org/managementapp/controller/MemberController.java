@@ -70,8 +70,16 @@ public class MemberController {
         return user;
     }
 
+    // Frontend "Sub-Admin" label maps to the DB role "admin" (same permissions
+    // as the original society admin — the frontend just calls it Sub-Admin
+    // to distinguish promoted members from the society's original admin).
+    // Also accepts plain "admin" for backward compatibility / non-UI callers.
+    private boolean isAdminRole(String role) {
+        return "admin".equalsIgnoreCase(role) || "sub-admin".equalsIgnoreCase(role);
+    }
+
     private MemberResponse toResponse(User u) {
-        String displayRole = "admin".equalsIgnoreCase(u.getRole()) ? "Admin" : "Resident";
+        String displayRole = "admin".equalsIgnoreCase(u.getRole()) ? "Sub-Admin" : "Resident";
         return new MemberResponse(
                 u.getId(),
                 u.getName(),
@@ -133,7 +141,7 @@ public class MemberController {
             member.setPhone(phone);
             member.setFlatNumber(request.getFlatNumber().trim());
             member.setOccupation(request.getOccupation());
-            member.setRole("admin".equalsIgnoreCase(request.getRole()) ? "admin" : "resident");
+            member.setRole(isAdminRole(request.getRole()) ? "admin" : "resident");
             member.setSociety(society);
             member.setJoinedAt(LocalDate.now());
 
@@ -197,7 +205,7 @@ public class MemberController {
             }
 
             if (request.getRole() != null) {
-                member.setRole("admin".equalsIgnoreCase(request.getRole()) ? "admin" : "resident");
+                member.setRole(isAdminRole(request.getRole()) ? "admin" : "resident");
             }
 
             if (request.getPassword() != null && !request.getPassword().trim().isEmpty()) {

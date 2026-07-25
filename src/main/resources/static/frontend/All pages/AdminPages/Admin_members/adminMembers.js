@@ -344,7 +344,7 @@ function showToast(message) {
 }
 
 function getAdminCount(excludeId = null) {
-    return membersData.filter(m => m.role === 'Admin' && m.id !== excludeId).length;
+    return membersData.filter(m => m.role === 'Sub-Admin' && m.id !== excludeId).length;
 }
 
 // ================= TABLE RENDER LOGIC =================
@@ -374,7 +374,7 @@ function getFilteredMembers(){
 }
 
 function renderMemberRow(m){
-    const roleClass = m.role === 'Admin' ? 'role-admin' : 'role-resident';
+    const roleClass = m.role === 'Sub-Admin' ? 'role-admin' : 'role-resident';
 
     return `
         <tr>
@@ -469,7 +469,7 @@ addMemberForm.addEventListener('submit', async function(e){
 
     const isModeAdmin = document.getElementById('addRoleToggle').checked;
     if (isModeAdmin && getAdminCount() >= 3) {
-        showToast("Only 4 admins are allowed.");
+        showToast("Only 4 sub-admins are allowed.");
         return;
     }
 
@@ -478,7 +478,7 @@ addMemberForm.addEventListener('submit', async function(e){
     const flat = document.getElementById('addFlatNumber').value.trim();
     const occupation = document.getElementById('addOccupation').value.trim() || 'Resident';
 
-    const role = isModeAdmin ? 'Admin' : 'Resident';
+    const role = isModeAdmin ? 'Sub-Admin' : 'Resident';
 
     const phoneVal = document.getElementById('addPhone').value.trim();
     const phone = phoneVal ? `+91 ${phoneVal}` : '';
@@ -520,7 +520,7 @@ function openViewMemberModal(member){
 
     const roleEl = document.getElementById('viewModalRole');
     roleEl.textContent = member.role || 'Resident';
-    roleEl.className = 'member-role-tag ' + (member.role === 'Admin' ? 'role-admin' : 'role-resident');
+    roleEl.className = 'member-role-tag ' + (member.role === 'Sub-Admin' ? 'role-admin' : 'role-resident');
 
     document.getElementById('viewModalSub').textContent =
         `Flat ${member.flat} · Member since ${member.joined}`;
@@ -547,7 +547,7 @@ function openEditMemberModal(member){
     document.getElementById('editModalMemberContext').textContent =
         `${member.name} · Flat ${member.flat}`;
 
-    document.getElementById('editRoleToggle').checked = (member.role === 'Admin');
+    document.getElementById('editRoleToggle').checked = (member.role === 'Sub-Admin');
 
     editMemberOverlay.classList.add('show');
 }
@@ -659,11 +659,11 @@ editMemberForm.addEventListener('submit', async function(e){
     const isModeAdmin = document.getElementById('editRoleToggle').checked;
 
     if (isModeAdmin && getAdminCount(editingMemberId) >= 3) {
-        showToast("Only 4 admins are allowed.");
+        showToast("Only 4 sub-admins are allowed.");
         return;
     }
 
-    const role = isModeAdmin ? 'Admin' : 'Resident';
+    const role = isModeAdmin ? 'Sub-Admin' : 'Resident';
 
     try {
         const res = await fetch(`${API_BASE}/api/members/${editingMemberId}`, {
