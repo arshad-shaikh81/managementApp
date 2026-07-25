@@ -971,64 +971,6 @@ img, svg { max-width: 100%; }
     flex-direction: column;
     gap: 18px;
 }
-.edit-field-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-}
-.edit-field {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-.edit-field label {
-    font-size: 13.5px;
-    font-weight: 600;
-    color: var(--text);
-}
-.edit-field input {
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 11px 14px;
-    font-size: 14px;
-    font-family: inherit;
-    color: var(--text);
-    background: var(--card);
-    outline: none;
-    transition: border-color .12s ease, box-shadow .12s ease;
-}
-.edit-field input:focus {
-    border-color: var(--blue);
-    box-shadow: 0 0 0 3px rgba(59,92,245,.15);
-}
-
-/* Edit Modal Phone Container Fixed Focus */
-.edit-field .input-group {
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: var(--card);
-    transition: border-color .12s ease, box-shadow .12s ease;
-}
-
-.edit-field .input-group:focus-within {
-    border-color: var(--blue) !important;
-    box-shadow: 0 0 0 3px rgba(59, 92, 245, 0.15) !important;
-}
-
-.edit-field .input-prefix {
-    font-size: 14px;
-    padding: 11px 4px 11px 14px;
-    color: var(--text-mid);
-}
-
-.edit-field .input-group input {
-    padding: 11px 14px 11px 0 !important;
-    font-size: 14px;
-    border: none !important;
-    box-shadow: none !important;
-    outline: none !important;
-    background: transparent !important;
-}
 
 .edit-modal-actions {
     display: flex;
@@ -1272,7 +1214,7 @@ img, svg { max-width: 100%; }
 
 @media (max-width: 560px){
     .add-modal, .edit-modal { padding: 20px; }
-    .form-row, .edit-field-row { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
     .delete-modal { padding: 20px; }
 
     .autocomplete-item {

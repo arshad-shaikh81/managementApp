@@ -314,27 +314,11 @@ function restrictToNumbers(e) {
 }
 document.getElementById('addPhone').addEventListener('input', restrictToNumbers);
 
-// ---------- EDIT PHONE NUMBER AUTO-SPACE LOGIC ----------
-document.getElementById('editPhone').addEventListener('input', function(e) {
-    let digits = this.value.replace(/[^0-9]/g, '');
-
-    if (digits.length > 10) {
-        digits = digits.slice(0, 10);
-    }
-
-    let formatted = digits;
-    if (digits.length > 5) {
-        formatted = digits.slice(0, 5) + ' ' + digits.slice(5);
-    }
-
-    this.value = formatted;
-});
-
 // ================= INITIALIZE ALL AUTOCOMPLETE DROPDOWNS =================
+// (Edit modal ab sirf role toggle karta hai, isliye editOccupation/editEmail
+// autocomplete setup ki zaroorat nahi — wo fields modal se hata di gayi hain.)
 setupOccupationAutocomplete('addOccupation', 'addOccupationList');
-setupOccupationAutocomplete('editOccupation', 'editOccupationList');
 setupEmailAutocomplete('addEmail', 'addEmailList');
-setupEmailAutocomplete('editEmail', 'editEmailList');
 
 // Close dropdown when clicking outside
 document.addEventListener('click', function(e) {
@@ -559,26 +543,11 @@ let editingMemberId = null;
 
 function openEditMemberModal(member){
     editingMemberId = member.id;
-    document.getElementById('editFullName').value = member.name;
-    document.getElementById('editEmail').value = member.email === 'N/A' ? '' : member.email;
+
+    document.getElementById('editModalMemberContext').textContent =
+        `${member.name} · Flat ${member.flat}`;
 
     document.getElementById('editRoleToggle').checked = (member.role === 'Admin');
-
-    let cleanPhone = member.phone;
-    if (cleanPhone.startsWith('+91 ')) cleanPhone = cleanPhone.replace('+91 ', '');
-    else if (cleanPhone.startsWith('+91')) cleanPhone = cleanPhone.replace('+91', '');
-    if (cleanPhone === 'N/A') cleanPhone = '';
-
-    let digits = cleanPhone.replace(/[^0-9]/g, '');
-    if (digits.length > 5) {
-        digits = digits.slice(0, 5) + ' ' + digits.slice(5, 10);
-    }
-    document.getElementById('editPhone').value = digits.trim();
-
-    document.getElementById('editFlatNumber').value = member.flat;
-    document.getElementById('editOccupation').value = member.occupation;
-
-    document.querySelectorAll('.autocomplete-list').forEach(l => l.classList.remove('show'));
 
     editMemberOverlay.classList.add('show');
 }
@@ -694,21 +663,13 @@ editMemberForm.addEventListener('submit', async function(e){
         return;
     }
 
-    const name = document.getElementById('editFullName').value.trim() || member.name;
-    const email = document.getElementById('editEmail').value.trim() || member.email;
     const role = isModeAdmin ? 'Admin' : 'Resident';
-
-    const phoneVal = document.getElementById('editPhone').value.trim();
-    const phone = phoneVal ? `+91 ${phoneVal}` : member.phone;
-
-    const flat = document.getElementById('editFlatNumber').value.trim();
-    const occupation = document.getElementById('editOccupation').value.trim() || 'Resident';
 
     try {
         const res = await fetch(`${API_BASE}/api/members/${editingMemberId}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json', ...authHeaders() },
-            body: JSON.stringify({ name, email, phone, flatNumber: flat, occupation, role })
+            body: JSON.stringify({ role })
         });
 
         if (!res.ok) {
@@ -720,11 +681,6 @@ editMemberForm.addEventListener('submit', async function(e){
         const updated = await res.json();
         const index = membersData.findIndex(m => m.id === editingMemberId);
         if (index !== -1) membersData[index] = updated;
-
-        if (occupation !== 'Resident' && !allAvailableOccupations.includes(occupation)) {
-            allAvailableOccupations.push(occupation);
-            allAvailableOccupations.sort((a, b) => a.localeCompare(b));
-        }
 
         closeEditMemberModal();
         renderMembersTable();

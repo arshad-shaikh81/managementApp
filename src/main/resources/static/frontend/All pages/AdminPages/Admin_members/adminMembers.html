@@ -368,7 +368,7 @@
         <div class="edit-modal-top">
             <div>
                 <div class="edit-modal-title">Edit Member</div>
-                <div class="edit-modal-subtitle">Update the member's details.</div>
+                <div class="edit-modal-subtitle">Update the member's role.</div>
             </div>
             <button class="modal-close-btn" id="editMemberCloseBtn" aria-label="Close">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -379,40 +379,7 @@
         </div>
 
         <form class="edit-modal-form" id="editMemberForm" autocomplete="off">
-            <div class="edit-field">
-                <label for="editFullName">Full name *</label>
-                <input type="text" id="editFullName" required>
-            </div>
-
-            <div class="edit-field">
-                <label for="editEmail">Email</label>
-                <div class="autocomplete-wrapper">
-                    <input type="email" id="editEmail" class="autocomplete-input" pattern="[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}" title="Enter a valid email address">
-                    <ul class="autocomplete-list" id="editEmailList"></ul>
-                </div>
-            </div>
-
-            <div class="edit-field">
-                <label for="editPhone">Phone</label>
-                <div class="input-group">
-                    <span class="input-prefix">+91</span>
-                    <input type="tel" id="editPhone" maxlength="11" pattern="[0-9]{5}\s?[0-9]{5}" title="Enter a valid 10-digit phone number">
-                </div>
-            </div>
-
-            <div class="edit-field-row">
-                <div class="edit-field">
-                    <label for="editFlatNumber">Flat number *</label>
-                    <input type="text" id="editFlatNumber" required>
-                </div>
-                <div class="edit-field">
-                    <label for="editOccupation">Occupation</label>
-                    <div class="autocomplete-wrapper">
-                        <input type="text" id="editOccupation" class="autocomplete-input" placeholder="Start typing to search...">
-                        <ul class="autocomplete-list" id="editOccupationList"></ul>
-                    </div>
-                </div>
-            </div>
+            <div class="edit-modal-subtitle" id="editModalMemberContext"></div>
 
             <div class="edit-modal-actions">
                 <div class="mode-toggle-wrap">
