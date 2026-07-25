@@ -192,6 +192,10 @@ public class MemberController {
                 return ResponseEntity.status(404).body("Member not found in your society");
             }
 
+            if (society.getEmail() != null && society.getEmail().equalsIgnoreCase(member.getEmail())) {
+                return ResponseEntity.status(403).body("The society admin's own account cannot be edited here");
+            }
+
             if (request.getName() != null && !request.getName().trim().isEmpty()) {
                 member.setName(request.getName().trim());
             }
@@ -248,6 +252,10 @@ public class MemberController {
 
             if (member.getSociety() == null || !member.getSociety().getId().equals(society.getId())) {
                 return ResponseEntity.status(404).body("Member not found in your society");
+            }
+
+            if (society.getEmail() != null && society.getEmail().equalsIgnoreCase(member.getEmail())) {
+                return ResponseEntity.status(403).body("The society admin's own account cannot be removed");
             }
 
             userRepository.delete(member);
