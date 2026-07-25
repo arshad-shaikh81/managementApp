@@ -13,6 +13,7 @@
 
     const avatarEl = document.querySelector('#userBtn .avatar');
     const unameEl = document.querySelector('#userBtn .uname');
+    const uroleEl = document.getElementById('topbarUserRole');
     const dropdownEmailEl = document.querySelector('.dropdown-email');
 
     if (avatarEl) avatarEl.textContent = initials || 'A';
@@ -32,6 +33,9 @@
                 if (data && data.avatar) {
                     avatarEl.innerHTML = `<img src="${data.avatar}" alt="Profile Photo">`;
                     avatarEl.style.padding = '0';
+                }
+                if (data && data.role && uroleEl) {
+                    uroleEl.textContent = data.role === 'Admin' ? 'Society Admin' : data.role;
                 }
             })
             .catch(() => {});
@@ -401,6 +405,12 @@ function canManageRow(m){
     return true;
 }
 
+// Ye row khud logged-in user ki apni hai kya (email match se)
+function isOwnRow(m){
+    const myEmail = (sessionStorage.getItem('email') || '').toLowerCase();
+    return !!myEmail && (m.email || '').toLowerCase() === myEmail;
+}
+
 function renderMemberRow(m){
     const roleClass = getRoleClass(m.role);
 
@@ -425,13 +435,14 @@ function renderMemberRow(m){
             <td class="occupation-cell">${m.occupation}</td>
             <td class="joined-cell">${m.joined}</td>
             <td class="actions-cell">
+                ${isOwnRow(m) ? '<span class="actions-you">You</span>' : `
                 <button class="action-icon-btn view-btn" title="View" data-id="${m.id}">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
                         <circle cx="12" cy="12" r="3"/>
                     </svg>
                 </button>
-                ${!canManageRow(m) ? '<span class="actions-na" title="You do not have permission to manage this member">—</span>' : `
+                ${canManageRow(m) ? `
                 <button class="action-icon-btn edit-btn" title="Edit" data-id="${m.id}">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>
@@ -443,6 +454,7 @@ function renderMemberRow(m){
                         <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
                     </svg>
                 </button>
+                ` : ''}
                 `}
             </td>
         </tr>

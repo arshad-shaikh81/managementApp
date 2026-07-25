@@ -47,6 +47,11 @@ function loadRealProfile() {
             syncProfileName(data.name || '');
             syncProfileEmail(data.email || '');
 
+            const topbarRoleEl = document.getElementById('topbarUserRole');
+            if (topbarRoleEl && data.role) {
+                topbarRoleEl.textContent = data.role === 'Admin' ? 'Society Admin' : data.role;
+            }
+
             // Role badge ko real role se sync karo (Admin / Sub-Admin / Resident)
             const roleBadgeTextEl = document.getElementById('profileRoleBadgeText');
             if (roleBadgeTextEl) roleBadgeTextEl.textContent = data.role || 'Admin';

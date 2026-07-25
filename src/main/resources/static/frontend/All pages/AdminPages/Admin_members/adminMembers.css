@@ -469,7 +469,7 @@ img, svg { max-width: 100%; }
 }
 
 .actions-cell { text-align: right; white-space: nowrap; }
-.actions-na { color: #c7cad1; font-size: 16px; padding-right: 10px; }
+.actions-you { color: var(--text-soft, #9aa1ac); font-size: 12px; font-weight: 600; padding-right: 10px; text-transform: uppercase; letter-spacing: 0.03em; }
 
 /* ---------------- ACTION ICON STYLES ---------------- */
 .action-icon-btn {

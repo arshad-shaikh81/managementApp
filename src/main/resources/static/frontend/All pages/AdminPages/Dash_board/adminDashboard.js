@@ -8,6 +8,7 @@
 
     const avatarEl = document.querySelector('#userBtn .avatar');
     const unameEl = document.querySelector('#userBtn .uname');
+    const uroleEl = document.getElementById('topbarUserRole');
     const dropdownEmailEl = document.querySelector('.dropdown-email');
 
     if (avatarEl) {
@@ -38,6 +39,7 @@
 
                 if (unameEl) unameEl.textContent = freshName;
                 if (dropdownEmailEl && freshEmail) dropdownEmailEl.textContent = freshEmail;
+                if (uroleEl && data.role) uroleEl.textContent = data.role === 'Admin' ? 'Society Admin' : data.role;
 
                 // Keep sessionStorage in sync too, so the cache isn't stale next load
                 sessionStorage.setItem('name', freshName);
