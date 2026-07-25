@@ -1,7 +1,7 @@
 // ---------- Populate logged-in admin's info ----------
 (function populateAdminInfo(){
-    const name = localStorage.getItem('name') || 'Admin';
-    const email = localStorage.getItem('email') || '';
+    const name = sessionStorage.getItem('name') || 'Admin';
+    const email = sessionStorage.getItem('email') || '';
 
     const initials = name
         .trim()
@@ -21,7 +21,7 @@
 
     window.__loggedInFirstName = name.trim().split(/\s+/)[0] || name;
 
-    const token = localStorage.getItem('token');
+    const token = sessionStorage.getItem('token');
     if (avatarEl && token) {
         fetch('https://managementapp-38ex.onrender.com/api/auth/me', {
             method: 'GET',
