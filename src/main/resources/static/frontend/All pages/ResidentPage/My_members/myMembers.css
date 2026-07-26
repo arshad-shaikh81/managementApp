@@ -439,12 +439,6 @@ img, svg { max-width: 100%; }
     white-space: nowrap;
 }
 
-.occupation-cell {
-    color: #334155;
-    font-weight: 400;
-    white-space: nowrap;
-}
-
 .joined-cell {
     color: #64748b;
     font-weight: 400;
@@ -712,9 +706,7 @@ img, svg { max-width: 100%; }
     .members-table thead th:nth-child(2),
     .members-table tbody td:nth-child(2),
     .members-table thead th:nth-child(4),
-    .members-table tbody td:nth-child(4),
-    .members-table thead th:nth-child(5),
-    .members-table tbody td:nth-child(5){
+    .members-table tbody td:nth-child(4){
         display: none;
     }
     .members-table { min-width: 0; }

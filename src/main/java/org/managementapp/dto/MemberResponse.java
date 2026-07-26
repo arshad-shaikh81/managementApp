@@ -17,8 +17,6 @@ public class MemberResponse {
     @JsonProperty("flat")
     private String flatNumber;
 
-    private String occupation;
-
     @JsonProperty("joined")
     private String joinedDisplay; // formatted e.g. "20 Nov 2018"
 
@@ -27,14 +25,13 @@ public class MemberResponse {
     public MemberResponse() {}
 
     public MemberResponse(Long id, String name, String email, String phone, String role,
-                          String flatNumber, String occupation, String joinedDisplay, String avatar) {
+                          String flatNumber, String joinedDisplay, String avatar) {
         this.id = id;
         this.name = name;
         this.email = email;
         this.phone = phone;
         this.role = role;
         this.flatNumber = flatNumber;
-        this.occupation = occupation;
         this.joinedDisplay = joinedDisplay;
         this.avatar = avatar;
     }
@@ -56,9 +53,6 @@ public class MemberResponse {
 
     public String getFlatNumber() { return flatNumber; }
     public void setFlatNumber(String flatNumber) { this.flatNumber = flatNumber; }
-
-    public String getOccupation() { return occupation; }
-    public void setOccupation(String occupation) { this.occupation = occupation; }
 
     public String getJoinedDisplay() { return joinedDisplay; }
     public void setJoinedDisplay(String joinedDisplay) { this.joinedDisplay = joinedDisplay; }

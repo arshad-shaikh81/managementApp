@@ -42,11 +42,6 @@ public class User {
     @JoinColumn(name = "society_id")
     private Society society;
 
-    // Member's profession/work title — shown as "Occupation" column on the
-    // Admin Members page. Nullable since older rows won't have it.
-    @Column(name = "occupation")
-    private String occupation;
-
     // Date the member joined the society — shown as "Joined date" column on
     // the Admin Members page. Defaults to "today" at creation time (see
     // @PrePersist below) so existing flows that don't set it explicitly still
@@ -89,8 +84,6 @@ public class User {
     public Society getSociety() { return society; }
     public void setSociety(Society society) { this.society = society; }
 
-    public String getOccupation() { return occupation; }
-    public void setOccupation(String occupation) { this.occupation = occupation; }
 
     public LocalDate getJoinedAt() { return joinedAt; }
     public void setJoinedAt(LocalDate joinedAt) { this.joinedAt = joinedAt; }

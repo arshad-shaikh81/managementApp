@@ -192,110 +192,11 @@ async function fetchMembersFromAPI() {
 // Members list ko real data se load karke table render karta hai
 async function loadMembers() {
     await fetchMembersFromAPI();
-    await occupationsReadyPromise; // race na ho isliye — occupation list overwrite hone se pehle wait
-    mergeMemberOccupationsIntoAutocomplete();
     renderMembersTable();
 }
 
-// ================= API SIMULATION FOR OCCUPATIONS & EMAIL =================
-let allAvailableOccupations = [];
+// ================= API SIMULATION FOR EMAIL =================
 const emailDomains = ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com'];
-
-async function fetchOccupationsAPI() {
-    return new Promise((resolve) => {
-        setTimeout(() => {
-            const exhaustiveList = [
-                "Accountant","Actor","Advocate","Aerospace Engineer","Air Force Officer","Air Hostess",
-                "Animator","Architect","Army Officer","Artist","Auto Driver","Ayurvedic Doctor",
-                "Bank Employee","Bank Manager","Barber","Beautician","Blogger","BPO Executive",
-                "Business Analyst","Business Owner","CA Article","Cabin Crew","Cameraman","Carpenter",
-                "Cashier","Caterer","CEO","CFO","Chartered Accountant (CA)","Chef","Civil Engineer",
-                "Civil Servant","Clerk","Co-founder","Company Secretary (CS)","Computer Operator",
-                "Conductor","Consultant","Content Creator","Content Writer","Contractor","CTO",
-                "Data Analyst","Data Entry Operator","Data Scientist","Delivery Executive","Dentist",
-                "Dietician","Digital Marketer","Doctor","Driver","Economist","Editor","Electrical Engineer",
-                "Electrician","Electronics Engineer","Event Manager","Factory Worker","Farmer",
-                "Fashion Designer","Film Director","Financial Advisor","Firefighter","Fitness Trainer",
-                "Founder","Freelancer","Game Developer","Goldsmith","Government Officer","Graphic Designer",
-                "Gym Trainer","Hardware Engineer","Homemaker","Hotel Manager","HR Consultant","HR Manager",
-                "IAS Officer","IPS Officer","Insurance Agent","Interior Designer","Investment Banker",
-                "Journalist","Judge","Lawyer","Lecturer","Librarian","Makeup Artist","Marketing Manager",
-                "Mason","Mechanic","Mechanical Engineer","Model","Musician","Navy Officer","NGO Worker",
-                "Nurse","Nutritionist","Office Assistant","Painter","Pharmacist","Photographer",
-                "Physiotherapist","Pilot","Plumber","Police Officer","Politician","Priest/Pandit",
-                "Principal","Product Manager","Professor","Project Manager","Psychiatrist","Psychologist",
-                "Railway Employee","Real Estate Agent","Receptionist","Researcher","Restaurant Owner",
-                "Retired","Sales Executive","Sales Manager","Scientist","Security Guard","SEO Specialist",
-                "Shopkeeper","Singer","Social Media Manager","Social Worker","Software Developer",
-                "Software Engineer","Sound Engineer","Sports Coach","Stock Broker","Student","Supervisor",
-                "Surgeon","System Administrator","Tailor","Tax Consultant","Teacher","Technician",
-                "Telecaller","Tour Guide","Translator","Travel Agent","Tuition Teacher","Typist",
-                "UI/UX Designer","Veterinarian","Videographer","Watchman","Web Developer","Wedding Planner",
-                "Writer","Yoga Instructor","Youtuber"
-            ];
-            resolve(exhaustiveList);
-        }, 100);
-    });
-}
-
-async function initializeOccupations() {
-    try {
-        const apiOccupations = await fetchOccupationsAPI();
-        allAvailableOccupations = [...new Set(apiOccupations)].sort((a, b) => a.localeCompare(b));
-    } catch (error) {
-        console.error("Error fetching occupations:", error);
-    }
-}
-const occupationsReadyPromise = initializeOccupations();
-
-// membersData load hone ke baad unke occupations bhi autocomplete list mein
-// merge kar deta hai (pehle ye sync hardcoded array se hota tha, ab async
-// fetch ke baad karna padta hai)
-function mergeMemberOccupationsIntoAutocomplete() {
-    const fromMembers = membersData.map(m => m.occupation).filter(Boolean);
-    allAvailableOccupations = [...new Set([...allAvailableOccupations, ...fromMembers])].sort((a, b) => a.localeCompare(b));
-}
-
-// Setup Occupation Autocomplete
-function setupOccupationAutocomplete(inputId, listId) {
-    const input = document.getElementById(inputId);
-    const list = document.getElementById(listId);
-
-    function renderList(items) {
-        list.innerHTML = '';
-        const displayItems = items.slice(0, 5);
-
-        if (displayItems.length === 0) {
-            list.innerHTML = `<li class="autocomplete-empty">No match found</li>`;
-        } else {
-            displayItems.forEach(item => {
-                const li = document.createElement('li');
-                li.className = 'autocomplete-item';
-                li.textContent = item;
-                li.addEventListener('mousedown', function(e) {
-                    e.preventDefault();
-                    input.value = item;
-                    list.classList.remove('show');
-                });
-                list.appendChild(li);
-            });
-        }
-    }
-
-    input.addEventListener('input', function() {
-        const val = this.value.toLowerCase();
-        const filtered = allAvailableOccupations.filter(occ => occ.toLowerCase().includes(val));
-        renderList(filtered);
-        list.classList.add('show');
-    });
-
-    input.addEventListener('focus', function() {
-        const val = this.value.toLowerCase();
-        const filtered = allAvailableOccupations.filter(occ => occ.toLowerCase().includes(val));
-        renderList(filtered);
-        list.classList.add('show');
-    });
-}
 
 // Setup Email Domain Autocomplete
 function setupEmailAutocomplete(inputId, listId) {
@@ -351,9 +252,6 @@ function restrictToNumbers(e) {
 document.getElementById('addPhone').addEventListener('input', restrictToNumbers);
 
 // ================= INITIALIZE ALL AUTOCOMPLETE DROPDOWNS =================
-// (Edit modal ab sirf role toggle karta hai, isliye editOccupation/editEmail
-// autocomplete setup ki zaroorat nahi — wo fields modal se hata di gayi hain.)
-setupOccupationAutocomplete('addOccupation', 'addOccupationList');
 setupEmailAutocomplete('addEmail', 'addEmailList');
 
 // Close dropdown when clicking outside
@@ -476,7 +374,6 @@ function renderMemberRow(m){
                 </div>
             </td>
             <td><span class="flat-badge">${m.flat}</span></td>
-            <td class="occupation-cell">${m.occupation}</td>
             <td class="joined-cell">${m.joined}</td>
             <td class="actions-cell">
                 ${isOwnRow(m) ? '<span class="actions-you">You</span>' : `
@@ -562,7 +459,6 @@ addMemberForm.addEventListener('submit', async function(e){
     const fullName = document.getElementById('addFullName').value.trim();
     const email = document.getElementById('addEmail').value.trim();
     const flat = document.getElementById('addFlatNumber').value.trim();
-    const occupation = document.getElementById('addOccupation').value.trim() || 'Resident';
 
     const role = isModeAdmin ? 'Sub-Admin' : 'Resident';
 
@@ -573,7 +469,7 @@ addMemberForm.addEventListener('submit', async function(e){
         const res = await fetch(`${API_BASE}/api/members`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', ...authHeaders() },
-            body: JSON.stringify({ name: fullName, email, phone, flatNumber: flat, occupation, role })
+            body: JSON.stringify({ name: fullName, email, phone, flatNumber: flat, role })
         });
 
         if (!res.ok) {
@@ -584,11 +480,6 @@ addMemberForm.addEventListener('submit', async function(e){
 
         const created = await res.json();
         membersData.unshift(created);
-
-        if (occupation !== 'Resident' && !allAvailableOccupations.includes(occupation)) {
-            allAvailableOccupations.push(occupation);
-            allAvailableOccupations.sort((a, b) => a.localeCompare(b));
-        }
 
         closeAddMemberModal();
         renderMembersTable();
@@ -619,7 +510,6 @@ function openViewMemberModal(member){
         `<span class="sub-flat">Flat ${member.flat}</span><span class="sub-dot"> · </span><span class="sub-joined">Member since ${member.joined}</span>`;
     document.getElementById('viewModalEmail').textContent = member.email;
     document.getElementById('viewModalPhone').textContent = member.phone;
-    document.getElementById('viewModalOccupation').textContent = member.occupation;
     document.getElementById('viewModalEmergency').textContent = member.emergency || 'N/A';
 
     viewMemberOverlay.classList.add('show');

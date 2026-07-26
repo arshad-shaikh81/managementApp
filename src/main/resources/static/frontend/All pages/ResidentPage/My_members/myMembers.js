@@ -269,7 +269,7 @@ function renderMemberRow(m){
                 </div>
             </td>
             <td><span class="flat-badge">${m.flat}</span></td>
-            <td class="occupation-cell">${m.occupation}</td>
+            
             <td class="joined-cell">${m.joined}</td>
             <td class="actions-cell">
                 <button class="action-icon-btn view-btn" title="View" data-id="${m.id}">

@@ -9,7 +9,6 @@ public class MemberRequest {
     private String phone;
     private String role;        // "Admin"/"Resident" or "admin"/"resident" — case-insensitive
     private String flatNumber;
-    private String occupation;
     private String password;    // optional — only used when adding a brand-new member
 
     public String getName() { return name; }
@@ -26,9 +25,6 @@ public class MemberRequest {
 
     public String getFlatNumber() { return flatNumber; }
     public void setFlatNumber(String flatNumber) { this.flatNumber = flatNumber; }
-
-    public String getOccupation() { return occupation; }
-    public void setOccupation(String occupation) { this.occupation = occupation; }
 
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }

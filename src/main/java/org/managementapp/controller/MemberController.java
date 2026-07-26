@@ -131,7 +131,6 @@ public class MemberController {
                 u.getPhone(),
                 displayRole,
                 u.getFlatNumber(),
-                u.getOccupation(),
                 formatJoined(u.getJoinedAt()),
                 u.getAvatar()
         );
@@ -188,7 +187,6 @@ public class MemberController {
             member.setEmail(email);
             member.setPhone(phone);
             member.setFlatNumber(request.getFlatNumber().trim());
-            member.setOccupation(request.getOccupation());
             member.setRole(isAdminRole(request.getRole()) ? "admin" : "resident");
             member.setSociety(society);
             member.setJoinedAt(LocalDate.now());
@@ -254,10 +252,6 @@ public class MemberController {
 
             if (request.getFlatNumber() != null && !request.getFlatNumber().trim().isEmpty()) {
                 member.setFlatNumber(request.getFlatNumber().trim());
-            }
-
-            if (request.getOccupation() != null) {
-                member.setOccupation(request.getOccupation().trim());
             }
 
             if (request.getRole() != null) {
