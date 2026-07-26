@@ -15,6 +15,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class AuthServiceImpl implements AuthService {
 
@@ -51,7 +53,7 @@ public class AuthServiceImpl implements AuthService {
         }
         String normalizedSocietyName = request.getSocietyName().trim();
 
-        if (societyRepository.findByNameIgnoreCase(normalizedSocietyName).isPresent()) {
+        if (!societyRepository.findByNameIgnoreCase(normalizedSocietyName).isEmpty()) {
             throw new RuntimeException("Society already registered with this name");
         }
 
@@ -83,8 +85,18 @@ public class AuthServiceImpl implements AuthService {
         if (request.getSocietyName() == null || request.getSocietyName().trim().isEmpty()) {
             throw new RuntimeException("Society name is required");
         }
-        Society society = societyRepository.findByNameIgnoreCase(request.getSocietyName().trim())
-                .orElseThrow(() -> new RuntimeException("Society not found"));
+        List<Society> matches = societyRepository.findByNameIgnoreCase(request.getSocietyName().trim());
+        if (matches.isEmpty()) {
+            throw new RuntimeException("Society not found");
+        }
+        if (matches.size() > 1) {
+            // Duplicate society rows with the same name exist in the DB (a data
+            // issue, not a user error) — don't silently guess which one is
+            // correct, that's exactly how residents end up attached to the
+            // wrong society. Fail loudly and clearly instead.
+            throw new RuntimeException("Multiple societies are registered with this name. Please contact support to resolve this before joining.");
+        }
+        Society society = matches.get(0);
 
         if (userRepository.findByPhone(request.getPhoneNumber()).isPresent()) {
             throw new RuntimeException("Phone number already registered");
