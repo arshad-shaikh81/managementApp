@@ -13,6 +13,7 @@
 
     const avatarEl = document.querySelector('#userBtn .avatar');
     const unameEl = document.querySelector('#userBtn .uname');
+    const uroleEl = document.getElementById('topbarUserRole');
     const dropdownEmailEl = document.querySelector('.dropdown-email');
 
     if (avatarEl) avatarEl.textContent = initials || 'A';
@@ -32,6 +33,9 @@
                 if (data && data.avatar) {
                     avatarEl.innerHTML = `<img src="${data.avatar}" alt="Profile Photo">`;
                     avatarEl.style.padding = '0';
+                }
+                if (data && data.role && uroleEl) {
+                    uroleEl.textContent = data.role === 'Admin' ? 'Society Admin' : (data.role === 'Sub-Admin' ? 'Sub-Admin' : 'Society Resident');
                 }
             })
             .catch(() => {});

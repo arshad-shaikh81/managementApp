@@ -434,6 +434,11 @@ async function loadResidentProfile() {
     document.getElementById("topbarUserName").innerText=data.name;
     document.getElementById("topbarUserEmail").innerText=data.email;
 
+    const topbarRoleEl = document.getElementById("topbarUserRole");
+    if (topbarRoleEl && data.role) {
+        topbarRoleEl.innerText = data.role === 'Admin' ? 'Society Admin' : (data.role === 'Sub-Admin' ? 'Sub-Admin' : 'Society Resident');
+    }
+
     const firstName=data.name.split(" ")[0];
 
     const hour=new Date().getHours();

@@ -45,6 +45,13 @@ function loadRealProfile() {
             syncProfileName(data.name || '');
             syncProfileEmail(data.email || '');
 
+            const topbarRoleEl = document.getElementById('topbarUserRole');
+            if (topbarRoleEl && data.role) {
+                topbarRoleEl.innerText = data.role === 'Admin' ? 'Society Admin' : (data.role === 'Sub-Admin' ? 'Sub-Admin' : 'Society Resident');
+            }
+            const profileRoleBadgeTextEl = document.getElementById('profileRoleBadgeText');
+            if (profileRoleBadgeTextEl && data.role) profileRoleBadgeTextEl.textContent = data.role;
+
             // Saved profile photo dikhao (agar pehle se database me hai), warna default
             if (data.avatar) {
                 renderAvatarImage(data.avatar);
