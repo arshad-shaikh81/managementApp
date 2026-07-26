@@ -398,6 +398,14 @@ function getInitials(name){
         .toUpperCase();
 }
 
+// Sort priority: Admin (founder) first, then Sub-Admin, then Residents —
+// so committee members are always pinned above regular residents.
+function getRoleSortRank(role) {
+    if (role === 'Admin') return 0;
+    if (role === 'Sub-Admin') return 1;
+    return 2;
+}
+
 function getFilteredMembers(){
     // Founder khud apni row members list mein nahi dekhta (khud ko edit/delete
     // nahi kar sakta), lekin sub-admin aur resident ko founder ki row dikhti
@@ -413,8 +421,8 @@ function getFilteredMembers(){
         (m.role && m.role.toLowerCase().includes(term))
     );
 
-    // Admin (founder) ki row, agar list mein ho, hamesha sabse upar pinned
-    return [...filtered].sort((a, b) => (a.role === 'Admin' ? -1 : 0) - (b.role === 'Admin' ? -1 : 0));
+    // Admin aur Sub-Admin ki rows hamesha sabse upar pinned, Residents ke baad
+    return [...filtered].sort((a, b) => getRoleSortRank(a.role) - getRoleSortRank(b.role));
 }
 
 // Admin (society founder) -> gold, Sub-Admin (promoted) -> green, Resident -> blue

@@ -220,6 +220,14 @@ function getRoleClass(role){
     return 'role-resident';
 }
 
+// Sort priority: Admin (founder) first, then Sub-Admin, then Residents —
+// so committee members are always pinned above regular residents.
+function getRoleSortRank(role) {
+    if (role === 'Admin') return 0;
+    if (role === 'Sub-Admin') return 1;
+    return 2;
+}
+
 function getFilteredMembers(){
     const term = currentSearch.trim().toLowerCase();
     const filtered = !term ? membersData : membersData.filter(m =>
@@ -229,8 +237,8 @@ function getFilteredMembers(){
         m.flat.toLowerCase().includes(term) ||
         (m.role && m.role.toLowerCase().includes(term))
     );
-    // Society admin ki row hamesha sabse upar pinned
-    return [...filtered].sort((a, b) => (a.role === 'Admin' ? -1 : 0) - (b.role === 'Admin' ? -1 : 0));
+    // Admin aur Sub-Admin ki rows hamesha sabse upar pinned, Residents ke baad
+    return [...filtered].sort((a, b) => getRoleSortRank(a.role) - getRoleSortRank(b.role));
 }
 
 function renderMemberRow(m){
