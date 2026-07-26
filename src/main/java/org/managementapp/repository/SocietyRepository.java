@@ -10,4 +10,5 @@ public interface SocietyRepository extends JpaRepository<Society, Long> {
     Optional<Society> findByRegistrationNumber(String registrationNumber);
     List<Society> findByNameContainingIgnoreCase(String name);
     Optional<Society> findByName(String name);
+    Optional<Society> findByNameIgnoreCase(String name);
 }

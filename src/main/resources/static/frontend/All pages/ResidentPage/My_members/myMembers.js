@@ -121,20 +121,57 @@ document.addEventListener('click', function(){
 });
 
 // ================= MEMBERS SECTION =================
-const membersData = [
-    { name:"Amit Patel",    role:"Resident", phone:"+91 99870 33445", email:"amit.patel@yahoo.com",   flat:"B-302", occupation:"Business Owner",     joined:"20 Nov 2018", family:5, vehicle:"MH 43 EF 1290", emergency:"+91 99870 55667" },
-    { name:"Anita Desai",   role:"Resident", phone:"+91 99303 77889", email:"anita.desai@gmail.com",  flat:"C-203", occupation:"Professor",          joined:"10 Apr 2022", family:3, vehicle:"MH 12 AB 4521", emergency:"+91 99303 77890" },
-    { name:"Arjun Reddy",   role:"Resident", phone:"+91 98761 22345", email:"arjun.reddy@gmail.com",  flat:"B-201", occupation:"Product Manager",    joined:"14 Aug 2023", family:2, vehicle:"MH 04 CD 7788", emergency:"+91 98761 22346" },
-    { name:"Divya Krishnan",role:"Resident", phone:"+91 99304 88990", email:"divya.k@gmail.com",      flat:"C-304", occupation:"HR Consultant",      joined:"22 Jan 2024", family:4, vehicle:"MH 43 GH 3345", emergency:"+91 99304 88991" },
-    { name:"Kavita Iyer",   role:"Resident", phone:"+91 98330 99001", email:"kavita.iyer@gmail.com",  flat:"B-404", occupation:"Architect",          joined:"25 Sept 2020", family:3, vehicle:"MH 14 JK 9012", emergency:"+91 98330 99002" },
-    { name:"Meera Joshi",   role:"Resident", phone:"+91 98195 44556", email:"meera.joshi@gmail.com",  flat:"A-405", occupation:"Interior Designer",  joined:"8 Nov 2021", family:2, vehicle:"MH 43 LM 5567", emergency:"+91 98195 44557" },
-    { name:"Priya Menon",   role:"Resident", phone:"+91 98331 45678", email:"priya.menon@outlook.com",flat:"A-204", occupation:"Software Engineer",  joined:"1 Jul 2020", family:4, vehicle:"MH 02 NP 6634", emergency:"+91 98331 45679" },
-    { name:"Rajesh Sharma", role:"Admin",    phone:"+91 98200 11223", email:"rajesh.sharma@gmail.com",flat:"A-101", occupation:"Chartered Accountant",joined:"12 Mar 2019", family:5, vehicle:"MH 43 QR 1123", emergency:"+91 98200 11224" },
-    { name:"Sanjay Verma",  role:"Resident", phone:"+91 98111 22334", email:"sanjay.verma@gmail.com", flat:"C-102", occupation:"Doctor",             joined:"5 Feb 2021", family:3, vehicle:"MH 12 ST 2233", emergency:"+91 98111 22335" },
-    { name:"Neha Kapoor",   role:"Resident", phone:"+91 97654 33221", email:"neha.kapoor@gmail.com",  flat:"B-303", occupation:"Marketing Manager",  joined:"19 Jun 2022", family:2, vehicle:"MH 43 UV 4432", emergency:"+91 97654 33222" },
-    { name:"Vikram Malhotra",role:"Resident",phone:"+91 96543 21098", email:"vikram.malhotra@gmail.com", flat:"A-302", occupation:"Civil Engineer",  joined:"30 Sep 2019", family:4, vehicle:"MH 04 WX 1098", emergency:"+91 96543 21099" },
-    { name:"Pooja Nair",    role:"Resident", phone:"+91 95432 10987", email:"pooja.nair@gmail.com",   flat:"C-401", occupation:"Teacher",            joined:"11 Dec 2023", family:3, vehicle:"MH 14 YZ 0987", emergency:"+91 95432 10988" }
-];
+const API_BASE = 'https://managementapp-38ex.onrender.com';
+let membersData = [];
+
+function authHeaders() {
+    const token = sessionStorage.getItem('token');
+    return token ? { 'Authorization': 'Bearer ' + token } : {};
+}
+
+async function fetchMembersFromAPI() {
+    const token = sessionStorage.getItem('token');
+    if (!token) {
+        showResidentToast('Session expired. Please login again.');
+        return;
+    }
+    try {
+        const res = await fetch(`${API_BASE}/api/members`, {
+            method: 'GET',
+            headers: authHeaders()
+        });
+        if (!res.ok) {
+            const msg = await res.text().catch(() => '');
+            showResidentToast(msg || 'Failed to load members.');
+            return;
+        }
+        membersData = await res.json();
+    } catch (err) {
+        showResidentToast('Could not reach the server. Please try again.');
+    }
+}
+
+// Chhota toast helper — is page pe pehle se koi nahi tha
+function showResidentToast(message) {
+    let el = document.getElementById('residentToast');
+    if (!el) {
+        el = document.createElement('div');
+        el.id = 'residentToast';
+        el.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1f2937;color:#fff;padding:10px 18px;border-radius:8px;font-size:14px;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,0.2);';
+        document.body.appendChild(el);
+    }
+    el.textContent = message;
+    el.style.opacity = '1';
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => { el.style.opacity = '0'; }, 3000);
+}
+
+async function loadMembers() {
+    document.getElementById('membersTableBody').innerHTML =
+        `<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text-soft);">Loading members...</td></tr>`;
+    await fetchMembersFromAPI();
+    renderMembersTable();
+}
 
 // ================= HELPER FUNCTIONS =================
 function getInitials(name){
@@ -150,20 +187,27 @@ function getInitials(name){
 // ================= TABLE RENDER LOGIC =================
 let currentSearch = "";
 
+function getRoleClass(role){
+    if (role === 'Admin') return 'role-owner';
+    if (role === 'Sub-Admin') return 'role-admin';
+    return 'role-resident';
+}
+
 function getFilteredMembers(){
     const term = currentSearch.trim().toLowerCase();
-    if (!term) return membersData;
-    return membersData.filter(m =>
+    const filtered = !term ? membersData : membersData.filter(m =>
         m.name.toLowerCase().includes(term) ||
         m.email.toLowerCase().includes(term) ||
         m.phone.toLowerCase().includes(term) ||
         m.flat.toLowerCase().includes(term) ||
         (m.role && m.role.toLowerCase().includes(term))
     );
+    // Society admin ki row hamesha sabse upar pinned
+    return [...filtered].sort((a, b) => (a.role === 'Admin' ? -1 : 0) - (b.role === 'Admin' ? -1 : 0));
 }
 
 function renderMemberRow(m){
-    const roleClass = m.role === 'Admin' ? 'role-admin' : 'role-resident';
+    const roleClass = getRoleClass(m.role);
 
     return `
         <tr>
@@ -186,7 +230,7 @@ function renderMemberRow(m){
             <td class="occupation-cell">${m.occupation}</td>
             <td class="joined-cell">${m.joined}</td>
             <td class="actions-cell">
-                <button class="action-icon-btn view-btn" title="View" data-name="${m.name}">
+                <button class="action-icon-btn view-btn" title="View" data-id="${m.id}">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
                         <circle cx="12" cy="12" r="3"/>
@@ -228,14 +272,10 @@ function openViewMemberModal(member){
 
     const roleEl = document.getElementById('viewModalRole');
     roleEl.textContent = member.role || 'Resident';
-    roleEl.className = 'member-role-tag ' + (member.role === 'Admin' ? 'role-admin' : 'role-resident');
+    roleEl.className = 'member-role-tag ' + getRoleClass(member.role);
 
-    // Split into two spans so CSS can force "Member since ..." onto its own line on small screens
-    const subEl = document.getElementById('viewModalSub');
-    subEl.innerHTML =
-        `<span class="sub-flat">Flat ${member.flat}</span>` +
-        `<span class="sub-joined">Member since ${member.joined}</span>`;
-
+    document.getElementById('viewModalSub').textContent =
+        `Flat ${member.flat} · Member since ${member.joined}`;
     document.getElementById('viewModalEmail').textContent = member.email;
     document.getElementById('viewModalPhone').textContent = member.phone;
     document.getElementById('viewModalOccupation').textContent = member.occupation;
@@ -252,8 +292,8 @@ function closeViewMemberModal(){
 document.getElementById('membersTableBody').addEventListener('click', function(e){
     const viewBtn = e.target.closest('.view-btn');
     if (viewBtn) {
-        const name = viewBtn.getAttribute('data-name');
-        const member = membersData.find(m => m.name === name);
+        const id = viewBtn.getAttribute('data-id');
+        const member = membersData.find(m => String(m.id) === id);
         if (member) openViewMemberModal(member);
     }
 });
@@ -269,5 +309,5 @@ document.addEventListener('keydown', function(e){
     }
 });
 
-// Initial render
-renderMembersTable();
+// Initial load
+loadMembers();

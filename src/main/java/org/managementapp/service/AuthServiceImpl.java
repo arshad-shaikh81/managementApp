@@ -46,12 +46,17 @@ public class AuthServiceImpl implements AuthService {
             throw new RuntimeException("Email is already registered");
         }
 
-        if (societyRepository.findByName(request.getSocietyName()).isPresent()) {
+        if (request.getSocietyName() == null || request.getSocietyName().trim().isEmpty()) {
+            throw new RuntimeException("Society name is required");
+        }
+        String normalizedSocietyName = request.getSocietyName().trim();
+
+        if (societyRepository.findByNameIgnoreCase(normalizedSocietyName).isPresent()) {
             throw new RuntimeException("Society already registered with this name");
         }
 
         Society society = new Society();
-        society.setName(request.getSocietyName());
+        society.setName(normalizedSocietyName);
         society.setAddress(request.getAddress());
         society.setRegistrationNumber(request.getRegistrationNumber());
         society.setEmail(request.getEmail());
@@ -75,7 +80,10 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public String registerResident(RegisterResidentRequest request) {
 
-        Society society = societyRepository.findByName(request.getSocietyName())
+        if (request.getSocietyName() == null || request.getSocietyName().trim().isEmpty()) {
+            throw new RuntimeException("Society name is required");
+        }
+        Society society = societyRepository.findByNameIgnoreCase(request.getSocietyName().trim())
                 .orElseThrow(() -> new RuntimeException("Society not found"));
 
         if (userRepository.findByPhone(request.getPhoneNumber()).isPresent()) {

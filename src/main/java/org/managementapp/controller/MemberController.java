@@ -70,6 +70,32 @@ public class MemberController {
         return user;
     }
 
+    // GET (read-only) list ke liye — admin, sub-admin AUR resident, teeno
+    // apni society ki members list dekh sakte hain. Sirf add/edit/delete
+    // (resolveLoggedInAdmin) admin-role tak restricted rehta hai.
+    private User resolveLoggedInUser(String authHeader) {
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            throw new SecurityException("Missing or invalid Authorization header");
+        }
+        String token = authHeader.substring(7);
+
+        String email;
+        try {
+            email = jwtUtil.extractEmail(token);
+        } catch (RuntimeException e) {
+            throw new SecurityException("Invalid or expired session. Please login again.");
+        }
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new SecurityException("User not found"));
+
+        if (user.getSociety() == null) {
+            throw new SecurityException("You are not linked to any society");
+        }
+
+        return user;
+    }
+
     // Frontend "Sub-Admin" label maps to the DB role "admin" (same permissions
     // as the original society admin — the frontend just calls it Sub-Admin
     // to distinguish promoted members from the society's original admin).
@@ -110,12 +136,15 @@ public class MemberController {
         );
     }
 
-    // ---------------- GET all members of the admin's society ----------------
+    // ---------------- GET all members of the logged-in user's society ----------------
+    // Admin, Sub-Admin, aur Resident — sabko apni society ki members list
+    // dikhti hai (read-only). Edit/delete abhi bhi sirf admin role tak hi
+    // restricted hai (updateMember / deleteMember me resolveLoggedInAdmin).
     @GetMapping
     public ResponseEntity<?> getMembers(@RequestHeader("Authorization") String authHeader) {
         try {
-            User admin = resolveLoggedInAdmin(authHeader);
-            Society society = admin.getSociety();
+            User me = resolveLoggedInUser(authHeader);
+            Society society = me.getSociety();
 
             List<MemberResponse> members = userRepository.findBySociety_Id(society.getId())
                     .stream()
