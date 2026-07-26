@@ -1,3 +1,20 @@
+// =====================================================================
+// CONFIG — please confirm/adjust these two lines, I could not see the
+// files that define them (InviteLinkResponse.java and your signup page):
+// =====================================================================
+// 1) Where should the invite link point? Change this to the actual path
+//    of the page that reads ?token=... and calls
+//    /api/auth/register-via-invite (or whatever your RegisterViaInviteRequest
+//    endpoint is). Example guess based on your folder structure:
+const INVITE_SIGNUP_PATH = '/ResidentPage/Signin_page/signinPage.html';
+
+// 2) Field name of the token in InviteLinkResponse's JSON. Your controller
+//    returns `new InviteLinkResponse(invite.getToken(), ...)` — if that
+//    DTO has no @JsonProperty override, the JSON key will just be "token".
+//    Change this if your actual DTO serializes it under a different name.
+const INVITE_TOKEN_JSON_KEY = 'token';
+// =====================================================================
+
 // ---------- Populate logged-in admin's info ----------
 (function populateAdminInfo(){
     const name = sessionStorage.getItem('name') || 'Admin';
@@ -202,73 +219,6 @@ async function loadMembers() {
     renderMembersTable();
 }
 
-// ================= API SIMULATION FOR EMAIL =================
-const emailDomains = ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com'];
-
-// Setup Email Domain Autocomplete
-function setupEmailAutocomplete(inputId, listId) {
-    const input = document.getElementById(inputId);
-    const list = document.getElementById(listId);
-
-    input.addEventListener('input', function() {
-        const val = this.value.trim();
-        list.innerHTML = '';
-
-        if (!val) {
-            list.classList.remove('show');
-            return;
-        }
-
-        let prefix = val;
-        let suffix = '';
-
-        if (val.includes('@')) {
-            const parts = val.split('@');
-            prefix = parts[0];
-            suffix = parts[1];
-        }
-
-        const matchedDomains = emailDomains.filter(d => d.startsWith(suffix.toLowerCase()));
-
-        if (matchedDomains.length === 0 || (matchedDomains.length === 1 && matchedDomains[0] === suffix)) {
-            list.classList.remove('show');
-            return;
-        }
-
-        matchedDomains.forEach(domain => {
-            const li = document.createElement('li');
-            li.className = 'autocomplete-item';
-            li.textContent = `${prefix}@${domain}`;
-
-            li.addEventListener('mousedown', function(e) {
-                e.preventDefault();
-                input.value = `${prefix}@${domain}`;
-                list.classList.remove('show');
-            });
-            list.appendChild(li);
-        });
-
-        list.classList.add('show');
-    });
-}
-
-// Apply restrictions to phone numbers (Add Member)
-function restrictToNumbers(e) {
-    this.value = this.value.replace(/[^0-9]/g, '');
-}
-document.getElementById('addPhone').addEventListener('input', restrictToNumbers);
-
-// ================= INITIALIZE ALL AUTOCOMPLETE DROPDOWNS =================
-setupEmailAutocomplete('addEmail', 'addEmailList');
-
-// Close dropdown when clicking outside
-document.addEventListener('click', function(e) {
-    if (!e.target.closest('.autocomplete-wrapper')) {
-        document.querySelectorAll('.autocomplete-list').forEach(el => el.classList.remove('show'));
-    }
-});
-
-
 // ================= HELPER FUNCTIONS (TOAST & ADMIN LIMIT) =================
 function showToast(message) {
     const toast = document.getElementById('toastNotification');
@@ -435,14 +385,29 @@ document.getElementById('memberSearchInput').addEventListener('input', function(
     renderMembersTable();
 });
 
-// ---------- Add Member Modal Logic ----------
+// ---------- Add Member Modal Logic (INVITE-LINK VERSION) ----------
+// NOTE: the old manual-entry fields (addFullName, addEmail, addPhone,
+// addFlatNumber) no longer exist in the HTML — this modal now only
+// generates a one-time invite link. All references to the old fields
+// have been removed; that's what was crashing the script and blocking
+// loadMembers() from ever running.
 const addMemberOverlay = document.getElementById('addMemberOverlay');
 const addMemberForm = document.getElementById('addMemberForm');
+const addRoleToggle = document.getElementById('addRoleToggle');
+const inviteLinkResultWrap = document.getElementById('inviteLinkResultWrap');
+const inviteLinkOutput = document.getElementById('inviteLinkOutput');
+const inviteLinkRoleNote = document.getElementById('inviteLinkRoleNote');
+const inviteLinkCopyBtn = document.getElementById('inviteLinkCopyBtn');
+const inviteLinkShareBtn = document.getElementById('inviteLinkShareBtn');
+const generateLinkBtn = document.getElementById('generateLinkBtn');
 
 function openAddMemberModal(){
     addMemberForm.reset();
-    document.getElementById('addRoleToggle').checked = false;
-    document.querySelectorAll('.autocomplete-list').forEach(l => l.classList.remove('show'));
+    addRoleToggle.checked = false;
+    inviteLinkResultWrap.style.display = 'none';
+    inviteLinkOutput.value = '';
+    generateLinkBtn.textContent = 'Generate Link';
+    generateLinkBtn.disabled = false;
     addMemberOverlay.classList.add('show');
 }
 
@@ -461,41 +426,81 @@ addMemberOverlay.addEventListener('click', function(e){
 addMemberForm.addEventListener('submit', async function(e){
     e.preventDefault();
 
-    const isModeAdmin = document.getElementById('addRoleToggle').checked;
+    const isModeAdmin = addRoleToggle.checked;
     if (isModeAdmin && getAdminCount() >= 3) {
         showToast("Only 3 sub-admins are allowed.");
         return;
     }
 
-    const fullName = document.getElementById('addFullName').value.trim();
-    const email = document.getElementById('addEmail').value.trim();
-    const flat = document.getElementById('addFlatNumber').value.trim();
-
     const role = isModeAdmin ? 'Sub-Admin' : 'Resident';
 
-    const phoneVal = document.getElementById('addPhone').value.trim();
-    const phone = phoneVal ? `+91 ${phoneVal}` : '';
+    generateLinkBtn.disabled = true;
+    generateLinkBtn.textContent = 'Generating…';
 
     try {
-        const res = await fetch(`${API_BASE}/api/members`, {
+        const res = await fetch(`${API_BASE}/api/members/invite-link`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', ...authHeaders() },
-            body: JSON.stringify({ name: fullName, email, phone, flatNumber: flat, role })
+            body: JSON.stringify({ role })
         });
 
         if (!res.ok) {
             const msg = await res.text().catch(() => '');
-            showToast(msg || 'Failed to add member.');
+            showToast(msg || 'Failed to generate invite link.');
+            generateLinkBtn.disabled = false;
+            generateLinkBtn.textContent = 'Generate Link';
             return;
         }
 
-        const created = await res.json();
-        membersData.unshift(created);
+        const data = await res.json();
+        const token = data[INVITE_TOKEN_JSON_KEY];
+        const returnedRole = data.role || role;
 
-        closeAddMemberModal();
-        renderMembersTable();
+        const fullLink = `${window.location.origin}${INVITE_SIGNUP_PATH}?token=${encodeURIComponent(token)}`;
+
+        inviteLinkOutput.value = fullLink;
+        inviteLinkRoleNote.textContent = returnedRole;
+        inviteLinkResultWrap.style.display = 'block';
+        generateLinkBtn.textContent = 'Generate Another';
+        generateLinkBtn.disabled = false;
     } catch (err) {
         showToast('Could not reach the server. Please try again.');
+        generateLinkBtn.disabled = false;
+        generateLinkBtn.textContent = 'Generate Link';
+    }
+});
+
+inviteLinkCopyBtn.addEventListener('click', async function(){
+    if (!inviteLinkOutput.value) return;
+    try {
+        await navigator.clipboard.writeText(inviteLinkOutput.value);
+        showToast('Link copied to clipboard.');
+    } catch (err) {
+        inviteLinkOutput.select();
+        document.execCommand('copy');
+        showToast('Link copied to clipboard.');
+    }
+});
+
+inviteLinkShareBtn.addEventListener('click', async function(){
+    if (!inviteLinkOutput.value) return;
+    if (navigator.share) {
+        try {
+            await navigator.share({
+                title: 'Join our society on Management Hub',
+                text: 'Use this link to sign up:',
+                url: inviteLinkOutput.value
+            });
+        } catch (err) {
+            // user cancelled the share sheet — no-op
+        }
+    } else {
+        try {
+            await navigator.clipboard.writeText(inviteLinkOutput.value);
+            showToast('Sharing not supported on this browser — link copied instead.');
+        } catch (err) {
+            showToast('Sharing not supported on this browser.');
+        }
     }
 });
 
