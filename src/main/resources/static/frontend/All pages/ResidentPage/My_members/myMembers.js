@@ -241,6 +241,13 @@ function getFilteredMembers(){
     return [...filtered].sort((a, b) => getRoleSortRank(a.role) - getRoleSortRank(b.role));
 }
 
+function renderMemberAvatar(m){
+    if (m.avatar) {
+        return `<div class="member-avatar" style="padding:0"><img src="${m.avatar}" alt="${m.name}" onerror="this.parentElement.textContent='${getInitials(m.name)}';this.parentElement.style.padding='';"></div>`;
+    }
+    return `<div class="member-avatar">${getInitials(m.name)}</div>`;
+}
+
 function renderMemberRow(m){
     const roleClass = getRoleClass(m.role);
 
@@ -248,7 +255,7 @@ function renderMemberRow(m){
         <tr>
             <td>
                 <div class="member-cell">
-                    <div class="member-avatar">${getInitials(m.name)}</div>
+                    ${renderMemberAvatar(m)}
                     <div>
                         <div class="member-name">${m.name}</div>
                         <div class="member-role-tag ${roleClass}">${m.role || 'Resident'}</div>
@@ -302,7 +309,14 @@ document.getElementById('memberSearchInput').addEventListener('input', function(
 const viewMemberOverlay = document.getElementById('viewMemberOverlay');
 
 function openViewMemberModal(member){
-    document.getElementById('viewModalAvatar').textContent = getInitials(member.name);
+    const viewAvatarEl = document.getElementById('viewModalAvatar');
+    if (member.avatar) {
+        viewAvatarEl.innerHTML = `<img src="${member.avatar}" alt="${member.name}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" onerror="this.parentElement.textContent='${getInitials(member.name)}';">`;
+        viewAvatarEl.style.padding = '0';
+    } else {
+        viewAvatarEl.textContent = getInitials(member.name);
+        viewAvatarEl.style.padding = '';
+    }
     document.getElementById('viewModalName').textContent = member.name;
 
     const roleEl = document.getElementById('viewModalRole');

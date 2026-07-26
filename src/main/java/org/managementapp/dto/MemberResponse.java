@@ -22,10 +22,12 @@ public class MemberResponse {
     @JsonProperty("joined")
     private String joinedDisplay; // formatted e.g. "20 Nov 2018"
 
+    private String avatar; // base64 data-URL of the profile photo, null if not set
+
     public MemberResponse() {}
 
     public MemberResponse(Long id, String name, String email, String phone, String role,
-                          String flatNumber, String occupation, String joinedDisplay) {
+                          String flatNumber, String occupation, String joinedDisplay, String avatar) {
         this.id = id;
         this.name = name;
         this.email = email;
@@ -34,6 +36,7 @@ public class MemberResponse {
         this.flatNumber = flatNumber;
         this.occupation = occupation;
         this.joinedDisplay = joinedDisplay;
+        this.avatar = avatar;
     }
 
     public Long getId() { return id; }
@@ -59,4 +62,7 @@ public class MemberResponse {
 
     public String getJoinedDisplay() { return joinedDisplay; }
     public void setJoinedDisplay(String joinedDisplay) { this.joinedDisplay = joinedDisplay; }
+
+    public String getAvatar() { return avatar; }
+    public void setAvatar(String avatar) { this.avatar = avatar; }
 }

@@ -132,7 +132,8 @@ public class MemberController {
                 displayRole,
                 u.getFlatNumber(),
                 u.getOccupation(),
-                formatJoined(u.getJoinedAt())
+                formatJoined(u.getJoinedAt()),
+                u.getAvatar()
         );
     }
 
