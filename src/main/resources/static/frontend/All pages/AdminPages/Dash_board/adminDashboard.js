@@ -260,6 +260,24 @@ document.getElementById('statComplaintsValue').textContent = pendingComplaintsCo
 document.getElementById('statNoticesValue').textContent = allNotices.length + (allNotices.length > 5 ? '+' : '');
 document.getElementById('statCollectionValue').textContent = '₹' + latestCollectedMonth.collected.toLocaleString('en-IN');
 
+// Total Members card ko real DB count se overwrite karta hai (upar wala
+// allMembers.length sirf fallback hai jab tak real data aa nahi jaata,
+// taaki card khaali na dikhe).
+(async function loadRealMemberCount(){
+    const token = sessionStorage.getItem('token');
+    if (!token) return;
+    try {
+        const res = await fetch('https://managementapp-38ex.onrender.com/api/members', {
+            headers: { 'Authorization': 'Bearer ' + token }
+        });
+        if (!res.ok) return;
+        const members = await res.json();
+        document.getElementById('statMembersValue').textContent = members.length;
+    } catch (err) {
+        // Fetch fail ho jaaye toh fallback count hi dikhta rahega
+    }
+})();
+
 document.querySelectorAll('.stat-card').forEach((card, i) => {
     card.style.animationDelay = (i * 0.09) + 's';
 });
