@@ -26,6 +26,9 @@ window.showAvatarInitialsFallback = function (imgEl) {
     if (!container) return;
     container.innerHTML = getAvatarInitials(currentAvatarName);
     container.style.padding = '';
+    // The broken photo is gone now, so the "Set default" button (which only
+    // shows when a real photo is present) needs to be hidden again.
+    if (typeof updateResetBtnVisibility === 'function') updateResetBtnVisibility();
 };
 
 function loadRealProfile() {

@@ -1,26 +1,45 @@
-// ---------- Populate logged-in admin's info ----------
+// ---------- Populate logged-in resident's info ----------
 (function populateAdminInfo(){
     const name = sessionStorage.getItem('name') || 'Admin';
     const email = sessionStorage.getItem('email') || '';
 
-    const initials = name
-        .trim()
-        .split(/\s+/)
-        .map(part => part[0])
-        .join('')
-        .slice(0, 2)
-        .toUpperCase();
+    // Strip emojis/symbols first so a name like "Salmon bhai 💪" gives "SB",
+    // not a broken emoji character.
+    function computeInitials(rawName) {
+        const cleaned = (rawName || '').replace(/[^\p{L}\s]/gu, '').trim();
+        if (!cleaned) return '?';
+        return cleaned
+            .split(/\s+/)
+            .map(part => part[0])
+            .join('')
+            .slice(0, 2)
+            .toUpperCase();
+    }
+
+    const initials = computeInitials(name);
 
     const avatarEl = document.querySelector('#userBtn .avatar');
     const unameEl = document.querySelector('#userBtn .uname');
     const uroleEl = document.getElementById('topbarUserRole');
     const dropdownEmailEl = document.querySelector('.dropdown-email');
 
-    if (avatarEl) avatarEl.textContent = initials || 'A';
+    if (avatarEl) {
+        avatarEl.textContent = initials || 'A';
+        avatarEl.style.padding = '';
+    }
     if (unameEl) unameEl.textContent = name;
     if (dropdownEmailEl && email) dropdownEmailEl.textContent = email;
 
     window.__loggedInFirstName = name.trim().split(/\s+/)[0] || name;
+
+    // Exposed so the inline onerror handler below can fall back to initials
+    // if a saved photo URL fails to load, instead of showing a broken-image icon.
+    window.showAvatarInitialsFallback = function (imgEl) {
+        const container = imgEl.parentElement;
+        if (!container) return;
+        container.innerHTML = computeInitials(sessionStorage.getItem('name') || name);
+        container.style.padding = '';
+    };
 
     const token = sessionStorage.getItem('token');
     if (avatarEl && token) {
@@ -31,8 +50,11 @@
             .then(res => res.ok ? res.json() : null)
             .then(data => {
                 if (data && data.avatar) {
-                    avatarEl.innerHTML = `<img src="${data.avatar}" alt="Profile Photo">`;
+                    avatarEl.innerHTML = `<img src="${data.avatar}" alt="Profile Photo" onerror="window.showAvatarInitialsFallback(this)">`;
                     avatarEl.style.padding = '0';
+                } else if (data && data.name) {
+                    avatarEl.textContent = computeInitials(data.name);
+                    avatarEl.style.padding = '';
                 }
                 if (data && data.role && uroleEl) {
                     uroleEl.textContent = data.role === 'Admin' ? 'Society Admin' : (data.role === 'Sub-Admin' ? 'Sub-Admin' : 'Society Resident');

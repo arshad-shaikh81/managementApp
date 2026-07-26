@@ -26,6 +26,9 @@ window.showAvatarInitialsFallback = function (imgEl) {
     if (!container) return;
     container.innerHTML = getAvatarInitials(currentAvatarName);
     container.style.padding = '';
+    // The broken photo is gone now, so the "Set default" button (which only
+    // shows when a real photo is present) needs to be hidden again.
+    if (typeof updateResetBtnVisibility === 'function') updateResetBtnVisibility();
 };
 
 function loadRealProfile() {
@@ -77,6 +80,12 @@ function loadRealProfile() {
             // Role badge ko real role se sync karo (Admin / Sub-Admin / Resident)
             const roleBadgeTextEl = document.getElementById('profileRoleBadgeText');
             if (roleBadgeTextEl) roleBadgeTextEl.textContent = data.role || 'Admin';
+
+            // Address is a society-level setting — only the full Admin needs to see/edit it.
+            const addressRowEl = document.getElementById('addressRow');
+            if (addressRowEl) {
+                addressRowEl.style.display = (data.role === 'Admin') ? '' : 'none';
+            }
 
             // Saved profile photo dikhao (agar pehle se database me hai), warna default
             if (data.avatar) {
