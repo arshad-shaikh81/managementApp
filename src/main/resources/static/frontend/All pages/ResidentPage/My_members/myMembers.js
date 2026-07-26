@@ -334,7 +334,6 @@ function openViewMemberModal(member){
         `Flat ${member.flat} · Member since ${member.joined}`;
     document.getElementById('viewModalEmail').textContent = member.email;
     document.getElementById('viewModalPhone').textContent = member.phone;
-    document.getElementById('viewModalEmergency').textContent = member.emergency || 'N/A';
 
     viewMemberOverlay.classList.add('show');
 }
