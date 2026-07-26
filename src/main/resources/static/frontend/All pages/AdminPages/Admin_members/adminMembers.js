@@ -347,10 +347,14 @@ function isOwnRow(m){
 }
 
 function renderMemberAvatar(m){
+    // Sub-Admin ki avatar image kabhi kabhi square dikh rahi thi, isliye
+    // sirf Sub-Admin rows ke liye ek extra class daal rahe hain jo
+    // border-radius ko forcefully circle rakhti hai (Admin/Resident untouched).
+    const subAdminClass = (m.role === 'Sub-Admin') ? ' member-avatar-subadmin' : '';
     if (m.avatar) {
-        return `<div class="member-avatar" style="padding:0"><img src="${m.avatar}" alt="${m.name}" onerror="this.parentElement.textContent='${getInitials(m.name)}';this.parentElement.style.padding='';"></div>`;
+        return `<div class="member-avatar${subAdminClass}" style="padding:0"><img src="${m.avatar}" alt="${m.name}" onerror="this.parentElement.textContent='${getInitials(m.name)}';this.parentElement.style.padding='';"></div>`;
     }
-    return `<div class="member-avatar">${getInitials(m.name)}</div>`;
+    return `<div class="member-avatar${subAdminClass}">${getInitials(m.name)}</div>`;
 }
 
 function renderMemberRow(m){

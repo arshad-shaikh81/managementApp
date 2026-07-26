@@ -433,6 +433,15 @@ img, svg { max-width: 100%; }
     border-radius: 50%;
 }
 
+/* Sirf Sub-Admin members ke avatar ke liye — image square dikh rahi thi,
+   isliye yaha force circle kar rahe hain. Admin/Resident avatars is class
+   ko use nahi karte, so unka look bilkul waisa hi rahega. */
+.member-avatar-subadmin,
+.member-avatar-subadmin img {
+    border-radius: 50% !important;
+    overflow: hidden;
+}
+
 .member-name {
     font-weight: 500;
     color: #0f172a;
