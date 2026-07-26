@@ -3,8 +3,28 @@
 // =====================================================
 const API_BASE_URL = 'https://managementapp-38ex.onrender.com';
 
-// Default avatar image shown when the resident hasn't uploaded a profile photo yet.
-const DEFAULT_AVATAR_IMG = '<img src="../../images/avatar.png" alt="Default Avatar">';
+// Default avatar shown when the resident hasn't uploaded a profile photo yet —
+// a colored circle with their name initials (same style used in the Members list).
+let currentAvatarName = '';
+
+// Generate initials (e.g. "shaikh arshad" -> "SA")
+function getAvatarInitials(name) {
+    if (!name || name.trim() === '') return '?';
+    const words = name.trim().split(/\s+/);
+    if (words.length === 1) {
+        return words[0][0].toUpperCase();
+    }
+    return (words[0][0] + words[words.length - 1][0]).toUpperCase();
+}
+
+// Exposed globally so the inline onerror handler below can fall back to the
+// initials avatar if a saved photo URL fails to load.
+window.showAvatarInitialsFallback = function (imgEl) {
+    const container = imgEl.parentElement;
+    if (!container) return;
+    container.innerHTML = getAvatarInitials(currentAvatarName);
+    container.style.padding = '';
+};
 
 function loadRealProfile() {
     const token = sessionStorage.getItem('token');
@@ -210,7 +230,7 @@ let selectedAvatarBase64 = null;
 // Show a photo (base64 data-URL) on both avatar circles
 function renderAvatarImage(imageUrl) {
     if (!imageUrl) return;
-    const imgTag = `<img src="${imageUrl}" alt="Profile Photo" onerror="this.onerror=null;this.src='../../images/avatar.png';this.alt='Default Avatar';">`;
+    const imgTag = `<img src="${imageUrl}" alt="Profile Photo" onerror="window.showAvatarInitialsFallback(this)">`;
     if (mainAvatar) {
         mainAvatar.innerHTML = imgTag;
         mainAvatar.style.padding = '0';
@@ -229,19 +249,20 @@ function updateResetBtnVisibility() {
     avatarResetBtn.style.display = hasPhoto ? 'flex' : 'none';
 }
 
-// Put both avatar circles back to the default Management Hub logo.
+// Put both avatar circles back to the default initials avatar.
 // markAsChange (default true) controls whether this counts as a pending
 // change to be saved to the backend on next "Save changes" click.
 function resetAvatarToDefault(markAsChange) {
     if (markAsChange === undefined) markAsChange = true;
 
+    const initials = getAvatarInitials(currentAvatarName);
     if (mainAvatar) {
-        mainAvatar.innerHTML = DEFAULT_AVATAR_IMG;
-        mainAvatar.style.padding = '0';
+        mainAvatar.innerHTML = initials;
+        mainAvatar.style.padding = '';
     }
     if (topbarAvatar) {
-        topbarAvatar.innerHTML = DEFAULT_AVATAR_IMG;
-        topbarAvatar.style.padding = '0';
+        topbarAvatar.innerHTML = initials;
+        topbarAvatar.style.padding = '';
     }
 
     if (markAsChange) {
@@ -270,23 +291,14 @@ const emailError = document.getElementById('emailError');
 const profileDisplayEmail = document.getElementById('profileDisplayEmail');
 const topbarUserEmail = document.getElementById('topbarUserEmail');
 
-// Generate initials (e.g. "shaikh arshad" -> "SA")
-function getAvatarInitials(name) {
-    if (!name || name.trim() === '') return '?';
-    const words = name.trim().split(/\s+/);
-    if (words.length === 1) {
-        return words[0][0].toUpperCase();
-    }
-    return (words[0][0] + words[words.length - 1][0]).toUpperCase();
-}
-
-// Update initials on both avatar circles if no photo AND no default logo is set
+// Update initials on both avatar circles if no photo is currently shown
 function updateAvatarInitials(name) {
+    currentAvatarName = name;
     const initials = getAvatarInitials(name);
-    if (mainAvatar && !mainAvatar.querySelector('img') && !mainAvatar.querySelector('svg')) {
+    if (mainAvatar && !mainAvatar.querySelector('img')) {
         mainAvatar.innerText = initials;
     }
-    if (topbarAvatar && !topbarAvatar.querySelector('img') && !topbarAvatar.querySelector('svg')) {
+    if (topbarAvatar && !topbarAvatar.querySelector('img')) {
         topbarAvatar.innerText = initials;
     }
 }

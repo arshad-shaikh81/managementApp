@@ -365,7 +365,10 @@ img, svg{
     height:40px;
     border-radius:50%;
     overflow:hidden;
-    background:#ffffff;
+    background:var(--blue-light);
+    color:var(--blue);
+    font-weight:700;
+    font-size:14px;
     display:flex;
     justify-content:center;
     align-items:center;

@@ -1,3 +1,22 @@
+// Default avatar shown when the admin hasn't uploaded a profile photo yet —
+// a colored circle with their name initials (same style used in the Members list).
+function getAvatarInitials(name) {
+    if (!name || name.trim() === '') return '?';
+    const words = name.trim().split(/\s+/);
+    if (words.length === 1) {
+        return words[0][0].toUpperCase();
+    }
+    return (words[0][0] + words[words.length - 1][0]).toUpperCase();
+}
+
+let currentAvatarName = '';
+window.showAvatarInitialsFallback = function (imgEl) {
+    const container = imgEl.parentElement;
+    if (!container) return;
+    container.innerHTML = getAvatarInitials(currentAvatarName);
+    container.style.padding = '';
+};
+
 // ---------- Populate logged-in admin's info ----------
 (function populateAdminInfo(){
     // Instant paint from sessionStorage (fast, no flash of "Loading...") —
@@ -11,9 +30,10 @@
     const uroleEl = document.getElementById('topbarUserRole');
     const dropdownEmailEl = document.querySelector('.dropdown-email');
 
+    currentAvatarName = cachedName;
     if (avatarEl) {
-        avatarEl.innerHTML = '<img src="../../images/avatar.png" alt="Default Avatar">';
-        avatarEl.style.padding = '0';
+        avatarEl.innerHTML = getAvatarInitials(cachedName);
+        avatarEl.style.padding = '';
     }
     if (unameEl) unameEl.textContent = cachedName;
     if (dropdownEmailEl && cachedEmail) dropdownEmailEl.textContent = cachedEmail;
@@ -45,11 +65,12 @@
                 sessionStorage.setItem('name', freshName);
                 if (freshEmail) sessionStorage.setItem('email', freshEmail);
 
+                currentAvatarName = freshName;
                 if (avatarEl) {
                     avatarEl.innerHTML = data.avatar
-                        ? `<img src="${data.avatar}" alt="Profile Photo" onerror="this.onerror=null;this.src='../../images/avatar.png';this.alt='Default Avatar';">`
-                        : '<img src="../../images/avatar.png" alt="Default Avatar">';
-                    avatarEl.style.padding = '0';
+                        ? `<img src="${data.avatar}" alt="Profile Photo" onerror="window.showAvatarInitialsFallback(this)">`
+                        : getAvatarInitials(freshName);
+                    avatarEl.style.padding = data.avatar ? '0' : '';
                 }
 
                 window.__loggedInFirstName = freshName.trim().split(/\s+/)[0] || freshName;

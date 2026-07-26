@@ -414,6 +414,26 @@ document.addEventListener('click', function(){
 });
 const API_BASE_URL = "https://managementapp-38ex.onrender.com";
 
+// Default avatar shown when the resident hasn't uploaded a profile photo yet —
+// a colored circle with their name initials (same style used in the Members list).
+let currentAvatarName = '';
+
+function getAvatarInitials(name) {
+    if (!name || name.trim() === '') return '?';
+    const words = name.trim().split(/\s+/);
+    if (words.length === 1) {
+        return words[0][0].toUpperCase();
+    }
+    return (words[0][0] + words[words.length - 1][0]).toUpperCase();
+}
+
+window.showAvatarInitialsFallback = function (imgEl) {
+    const container = imgEl.parentElement;
+    if (!container) return;
+    container.innerHTML = getAvatarInitials(currentAvatarName);
+    container.style.padding = '';
+};
+
 async function loadResidentProfile() {
 
     const token = sessionStorage.getItem("token");
@@ -452,6 +472,7 @@ async function loadResidentProfile() {
         `${greet}, ${firstName} <span class="wave-emoji">👋</span>`;
 
     const avatarValue = data.avatar;
+    currentAvatarName = data.name;
 
     if (
         avatarValue &&
@@ -460,12 +481,13 @@ async function loadResidentProfile() {
     ) {
 
         topbarAvatar.innerHTML =
-            `<img src="${avatarValue}" alt="Profile" onerror="this.onerror=null;this.src='../../images/avatar.png';this.alt='Default Avatar';">`;
+            `<img src="${avatarValue}" alt="Profile" onerror="window.showAvatarInitialsFallback(this)">`;
+        topbarAvatar.style.padding = '0';
 
     } else {
 
-        topbarAvatar.innerHTML =
-            `<img src="../../images/avatar.png" alt="Default Avatar">`;
+        topbarAvatar.innerHTML = getAvatarInitials(data.name);
+        topbarAvatar.style.padding = '';
 
     }
 
