@@ -84,7 +84,8 @@ function loadRealProfile() {
             // Address is a society-level setting — only the full Admin needs to see/edit it.
             const addressRowEl = document.getElementById('addressRow');
             if (addressRowEl) {
-                addressRowEl.style.display = (data.role === 'Admin') ? '' : 'none';
+                const isFullAdmin = (data.role || '').trim().toLowerCase() === 'admin';
+                addressRowEl.style.display = isFullAdmin ? '' : 'none';
             }
 
             // Saved profile photo dikhao (agar pehle se database me hai), warna default
