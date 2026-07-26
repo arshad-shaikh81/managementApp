@@ -62,6 +62,13 @@
                 if (data && data.role && uroleEl) {
                     uroleEl.textContent = data.role === 'Admin' ? 'Society Admin' : data.role;
                 }
+                // Topbar (top-right corner) ki apni photo bhi Sub-Admin ke liye
+                // circle honi chahiye — sirf Sub-Admin ke liye class lagayi hai.
+                if (data && data.role === 'Sub-Admin') {
+                    avatarEl.classList.add('avatar-subadmin');
+                } else {
+                    avatarEl.classList.remove('avatar-subadmin');
+                }
             })
             .catch(() => {});
     }
