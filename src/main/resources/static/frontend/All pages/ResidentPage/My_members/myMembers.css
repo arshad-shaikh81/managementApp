@@ -447,6 +447,8 @@ img, svg { max-width: 100%; }
 
 .actions-cell { text-align: right; white-space: nowrap; }
 
+.actions-you { color: var(--text-soft, #9aa1ac); font-size: 12px; font-weight: 600; padding-right: 10px; text-transform: uppercase; letter-spacing: 0.03em; }
+
 .action-icon-btn {
     display: inline-flex;
     align-items: center;

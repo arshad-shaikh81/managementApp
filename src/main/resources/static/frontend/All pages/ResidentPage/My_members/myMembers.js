@@ -228,6 +228,12 @@ function getRoleSortRank(role) {
     return 2;
 }
 
+// Ye row khud logged-in resident ki apni hai kya (email match se)
+function isOwnRow(m){
+    const myEmail = (sessionStorage.getItem('email') || '').toLowerCase();
+    return !!myEmail && (m.email || '').toLowerCase() === myEmail;
+}
+
 function getFilteredMembers(){
     const term = currentSearch.trim().toLowerCase();
     const filtered = !term ? membersData : membersData.filter(m =>
@@ -269,15 +275,16 @@ function renderMemberRow(m){
                 </div>
             </td>
             <td><span class="flat-badge">${m.flat}</span></td>
-            
             <td class="joined-cell">${m.joined}</td>
             <td class="actions-cell">
+                ${isOwnRow(m) ? '<span class="actions-you">You</span>' : `
                 <button class="action-icon-btn view-btn" title="View" data-id="${m.id}">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
                         <circle cx="12" cy="12" r="3"/>
                     </svg>
                 </button>
+                `}
             </td>
         </tr>
     `;
@@ -327,7 +334,6 @@ function openViewMemberModal(member){
         `Flat ${member.flat} · Member since ${member.joined}`;
     document.getElementById('viewModalEmail').textContent = member.email;
     document.getElementById('viewModalPhone').textContent = member.phone;
-    document.getElementById('viewModalOccupation').textContent = member.occupation;
     document.getElementById('viewModalEmergency').textContent = member.emergency || 'N/A';
 
     viewMemberOverlay.classList.add('show');
