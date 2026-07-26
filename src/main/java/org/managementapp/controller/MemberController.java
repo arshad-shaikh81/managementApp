@@ -1,9 +1,13 @@
 package org.managementapp.controller;
 
+import org.managementapp.dto.CreateInviteRequest;
+import org.managementapp.dto.InviteLinkResponse;
 import org.managementapp.dto.MemberRequest;
 import org.managementapp.dto.MemberResponse;
+import org.managementapp.entity.InviteToken;
 import org.managementapp.entity.Society;
 import org.managementapp.entity.User;
+import org.managementapp.repository.InviteTokenRepository;
 import org.managementapp.repository.UserRepository;
 import org.managementapp.security.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +19,7 @@ import java.time.LocalDate;
 import java.time.format.TextStyle;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 // Admin Members page ke liye real DB-backed CRUD. Same "extract logged-in
@@ -34,6 +39,9 @@ public class MemberController {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private InviteTokenRepository inviteTokenRepository;
 
     // "20 Nov 2018" jaisa format — fake data ke joined string se match karta hai
     private static String formatJoined(LocalDate date) {
@@ -154,6 +162,44 @@ public class MemberController {
             return ResponseEntity.ok(members);
         } catch (SecurityException e) {
             return ResponseEntity.status(401).body(e.getMessage());
+        }
+    }
+
+    // ---------------- GENERATE ONE-TIME INVITE LINK ----------------
+    // "Add Member" modal ab manual form ke bajaye ek shareable link banata
+    // hai. Link sirf ek baar use ho sakta hai — signup ke baad InviteToken
+    // "used" mark ho jaata hai (dekho AuthServiceImpl.registerViaInvite).
+    @PostMapping("/invite-link")
+    public ResponseEntity<?> createInviteLink(@RequestHeader("Authorization") String authHeader,
+                                              @RequestBody CreateInviteRequest request) {
+        try {
+            User admin = resolveLoggedInAdmin(authHeader);
+            Society society = admin.getSociety();
+
+            boolean wantsSubAdmin = isAdminRole(request.getRole());
+
+            if (wantsSubAdmin) {
+                long currentAdmins = userRepository.findBySociety_Id(society.getId())
+                        .stream()
+                        .filter(u -> "admin".equalsIgnoreCase(u.getRole()) && !isFounder(u, society))
+                        .count();
+                if (currentAdmins >= 3) {
+                    return ResponseEntity.badRequest().body("Only 3 sub-admins are allowed.");
+                }
+            }
+
+            InviteToken invite = new InviteToken();
+            invite.setToken(UUID.randomUUID().toString().replace("-", ""));
+            invite.setSociety(society);
+            invite.setRole(wantsSubAdmin ? "admin" : "resident");
+            invite.setCreatedByEmail(admin.getEmail());
+            inviteTokenRepository.save(invite);
+
+            return ResponseEntity.ok(new InviteLinkResponse(invite.getToken(), wantsSubAdmin ? "Sub-Admin" : "Resident"));
+        } catch (SecurityException e) {
+            return ResponseEntity.status(401).body(e.getMessage());
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
 

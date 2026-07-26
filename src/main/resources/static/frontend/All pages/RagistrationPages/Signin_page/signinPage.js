@@ -13,6 +13,69 @@ document.addEventListener('DOMContentLoaded', () => {
     const phoneHint = document.getElementById('phone-hint');
 
     // ============================================
+    // Invite-link mode: ?token=xxx in the URL means someone opened a
+    // one-time link shared by an Admin/Sub-Admin. Society + role are
+    // already decided by that link — the person just fills in their own
+    // details. Falls back to the normal "search your society" flow when
+    // there's no token.
+    // ============================================
+    const urlParams = new URLSearchParams(window.location.search);
+    const inviteToken = urlParams.get('token');
+    let inviteRoleLabel = null; // "Resident" or "Sub-Admin", filled in once the token is validated
+    const API_BASE_URL_INVITE = 'https://managementapp-38ex.onrender.com';
+
+    const inviteBanner = document.getElementById('invite-banner');
+    const societySearchField = document.getElementById('societySearchField');
+    const inviteSocietyField = document.getElementById('inviteSocietyField');
+    const inviteSocietyDisplay = document.getElementById('inviteSocietyDisplay');
+    const registerSocietyFooterLink = document.querySelector('.footer-links a[href*="Society_registration"]');
+    const mainForm = document.querySelector('form');
+    const submitBtnEl = document.querySelector('.submit-btn');
+
+    function showInviteError(message) {
+        if (inviteBanner) {
+            inviteBanner.textContent = message;
+            inviteBanner.className = 'hint-msg error';
+            inviteBanner.style.display = 'block';
+        }
+        // Invalid/used link — don't let them fill out and submit a dead form.
+        if (mainForm) mainForm.style.display = 'none';
+    }
+
+    if (inviteToken) {
+        // While validating, hide the normal society picker so it doesn't
+        // flash before we know whether this is an invite flow.
+        if (societySearchField) societySearchField.style.display = 'none';
+        if (registerSocietyFooterLink) {
+            const wrapper = registerSocietyFooterLink.closest('a') || registerSocietyFooterLink;
+            wrapper.style.display = 'none';
+        }
+        if (submitBtnEl) {
+            submitBtnEl.disabled = true;
+            submitBtnEl.textContent = 'Checking invite link...';
+        }
+
+        fetch(API_BASE_URL_INVITE + '/api/auth/invite-info?token=' + encodeURIComponent(inviteToken))
+            .then(res => res.json())
+            .then(data => {
+                if (!data || !data.valid) {
+                    showInviteError((data && data.message) || 'This invite link is invalid or has already been used.');
+                    return;
+                }
+                inviteRoleLabel = data.role;
+                if (inviteSocietyField) inviteSocietyField.style.display = 'block';
+                if (inviteSocietyDisplay) inviteSocietyDisplay.value = data.societyName + (data.role ? ` — joining as ${data.role}` : '');
+                if (submitBtnEl) {
+                    submitBtnEl.disabled = false;
+                    submitBtnEl.textContent = 'Create Account';
+                }
+            })
+            .catch(() => {
+                showInviteError('Could not verify this invite link. Please check your connection and reload the page.');
+            });
+    }
+
+    // ============================================
     // Phone field: digits only, max 10 digits + live hint
     // ============================================
     const phonePattern = /^[6-9]\d{9}$/;
@@ -329,20 +392,25 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            const selectedSociety = getSelectedSocietyName();
-            if (!selectedSociety) {
-                if (societyHint) {
-                    societyHint.textContent = societyHiddenInput.value === '__other__'
-                        ? 'Please type your society name'
-                        : 'Please select your society from the list';
-                    societyHint.className = 'hint-msg error';
+            // Invite-link mode: society already fixed by the token, so skip
+            // the "pick your society" validation entirely.
+            let selectedSociety = null;
+            if (!inviteToken) {
+                selectedSociety = getSelectedSocietyName();
+                if (!selectedSociety) {
+                    if (societyHint) {
+                        societyHint.textContent = societyHiddenInput.value === '__other__'
+                            ? 'Please type your society name'
+                            : 'Please select your society from the list';
+                        societyHint.className = 'hint-msg error';
+                    }
+                    if (societyHiddenInput.value === '__other__' && societyOtherInput) {
+                        societyOtherInput.focus();
+                    } else {
+                        societySearchInput.focus();
+                    }
+                    return;
                 }
-                if (societyHiddenInput.value === '__other__' && societyOtherInput) {
-                    societyOtherInput.focus();
-                } else {
-                    societySearchInput.focus();
-                }
-                return;
             }
 
             if (!/^\d{4}$/.test(passwordInput.value)) {
@@ -357,14 +425,27 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            const payload = {
-                name: document.getElementById('fullname').value.trim(),
-                email: document.getElementById('email').value.trim(),
-                phoneNumber: document.getElementById('phone').value.trim(),
-                password: passwordInput.value,
-                societyName: selectedSociety,
-                flatNumber: document.getElementById('flat').value.trim()
-            };
+            const flatNumber = document.getElementById('flat').value.trim();
+
+            const payload = inviteToken
+                ? {
+                    token: inviteToken,
+                    name: document.getElementById('fullname').value.trim(),
+                    email: document.getElementById('email').value.trim(),
+                    phoneNumber: document.getElementById('phone').value.trim(),
+                    password: passwordInput.value,
+                    flatNumber: flatNumber
+                }
+                : {
+                    name: document.getElementById('fullname').value.trim(),
+                    email: document.getElementById('email').value.trim(),
+                    phoneNumber: document.getElementById('phone').value.trim(),
+                    password: passwordInput.value,
+                    societyName: selectedSociety,
+                    flatNumber: flatNumber
+                };
+
+            const submitEndpoint = inviteToken ? '/api/auth/register-via-invite' : '/api/auth/register-resident';
 
             const originalBtnText = submitBtn ? submitBtn.textContent : '';
             if (submitBtn) {
@@ -382,7 +463,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }, WAKE_UP_THRESHOLD_MS);
 
-            fetch(API_BASE_URL + '/api/auth/register-resident', {
+            fetch(API_BASE_URL + submitEndpoint, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)

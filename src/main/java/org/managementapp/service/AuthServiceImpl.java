@@ -5,9 +5,13 @@ import org.managementapp.dto.LoginResponse;
 import org.managementapp.dto.ProfileResponse;
 import org.managementapp.dto.RegisterResidentRequest;
 import org.managementapp.dto.RegisterSocietyRequest;
+import org.managementapp.dto.RegisterViaInviteRequest;
+import org.managementapp.dto.InviteInfoResponse;
 import org.managementapp.dto.UpdateProfileRequest;
+import org.managementapp.entity.InviteToken;
 import org.managementapp.entity.Society;
 import org.managementapp.entity.User;
+import org.managementapp.repository.InviteTokenRepository;
 import org.managementapp.repository.SocietyRepository;
 import org.managementapp.repository.UserRepository;
 import org.managementapp.security.JwtUtil;
@@ -31,6 +35,9 @@ public class AuthServiceImpl implements AuthService {
 
     @Autowired
     private JwtUtil jwtUtil;
+
+    @Autowired
+    private InviteTokenRepository inviteTokenRepository;
 
     // ---------------- REGISTER SOCIETY (+ Admin) ----------------
     @Override
@@ -232,5 +239,72 @@ public class AuthServiceImpl implements AuthService {
                 society != null ? society.getAddress() : null,
                 user.getAvatar()
         );
+    }
+
+    // ---------------- INVITE LINK: VALIDATE TOKEN ----------------
+    // Signup page ye call karti hai jab URL me ?token=xxx ho, taaki society
+    // ka naam pehle se lock karke dikha sake aur pata chale link abhi valid hai ya nahi.
+    @Override
+    public InviteInfoResponse getInviteInfo(String inviteToken) {
+        if (inviteToken == null || inviteToken.trim().isEmpty()) {
+            return InviteInfoResponse.invalid("Invite link is missing.");
+        }
+
+        InviteToken invite = inviteTokenRepository.findByToken(inviteToken.trim()).orElse(null);
+        if (invite == null) {
+            return InviteInfoResponse.invalid("This invite link is invalid.");
+        }
+        if (invite.isUsed()) {
+            return InviteInfoResponse.invalid("This invite link has already been used.");
+        }
+
+        String displayRole = "admin".equalsIgnoreCase(invite.getRole()) ? "Sub-Admin" : "Resident";
+        return InviteInfoResponse.valid(invite.getSociety().getName(), displayRole);
+    }
+
+    // ---------------- INVITE LINK: COMPLETE SIGNUP ----------------
+    @Override
+    public String registerViaInvite(RegisterViaInviteRequest request) {
+        if (request.getToken() == null || request.getToken().trim().isEmpty()) {
+            throw new RuntimeException("Invite link is missing.");
+        }
+
+        InviteToken invite = inviteTokenRepository.findByToken(request.getToken().trim())
+                .orElseThrow(() -> new RuntimeException("This invite link is invalid."));
+
+        // Ek baar use hone ke baad dobara koi is link se signup nahi kar sakta.
+        if (invite.isUsed()) {
+            throw new RuntimeException("This invite link has already been used.");
+        }
+
+        if (request.getName() == null || request.getName().trim().isEmpty()) {
+            throw new RuntimeException("Name is required");
+        }
+        if (request.getFlatNumber() == null || request.getFlatNumber().trim().isEmpty()) {
+            throw new RuntimeException("Flat number is required");
+        }
+        if (userRepository.findByPhone(request.getPhoneNumber()).isPresent()) {
+            throw new RuntimeException("Phone number already registered");
+        }
+        if (userRepository.findByEmail(request.getEmail()).isPresent()) {
+            throw new RuntimeException("Email is already registered");
+        }
+
+        User member = new User();
+        member.setName(request.getName().trim());
+        member.setPhone(request.getPhoneNumber());
+        member.setEmail(request.getEmail());
+        member.setPasswordHash(passwordEncoder.encode(request.getPassword()));
+        member.setRole(invite.getRole()); // "resident" or "admin", fixed at link-creation time
+        member.setFlatNumber(request.getFlatNumber().trim());
+        member.setSociety(invite.getSociety());
+
+        userRepository.save(member);
+
+        // One-time use: turant invalid kar do taaki same link dobara kaam na kare.
+        invite.setUsed(true);
+        inviteTokenRepository.save(invite);
+
+        return "Account created successfully";
     }
 }

@@ -4,6 +4,7 @@ import org.managementapp.dto.LoginRequest;
 import org.managementapp.dto.LoginResponse;
 import org.managementapp.dto.RegisterSocietyRequest;
 import org.managementapp.dto.RegisterResidentRequest;
+import org.managementapp.dto.RegisterViaInviteRequest;
 import org.managementapp.dto.UpdateProfileRequest;
 import org.managementapp.service.AuthService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,6 +35,26 @@ public class AuthController {
     public ResponseEntity<?> registerResident(@RequestBody RegisterResidentRequest request) {
         try {
             String message = authService.registerResident(request);
+            return ResponseEntity.ok(message);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    // Invite link open hote hi signup page ye call karta hai — society ka
+    // naam + role dikhane ke liye, aur ye check karne ke liye ke link abhi
+    // valid hai ya already used/invalid.
+    @GetMapping("/invite-info")
+    public ResponseEntity<?> inviteInfo(@RequestParam("token") String token) {
+        return ResponseEntity.ok(authService.getInviteInfo(token));
+    }
+
+    // Invite link ke through signup complete karna (Resident ya Sub-Admin,
+    // dono — role link banate waqt hi fix ho gaya tha).
+    @PostMapping("/register-via-invite")
+    public ResponseEntity<?> registerViaInvite(@RequestBody RegisterViaInviteRequest request) {
+        try {
+            String message = authService.registerViaInvite(request);
             return ResponseEntity.ok(message);
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(e.getMessage());

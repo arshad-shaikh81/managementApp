@@ -236,7 +236,7 @@
         <div class="modal-top-bar">
             <div>
                 <h2 class="modal-title">Add Member</h2>
-                <p class="modal-subtitle">Add a new resident to the society.</p>
+                <p class="modal-subtitle">Generate a one-time signup link and share it with your new member.</p>
             </div>
             <button class="modal-close-icon" id="addMemberCloseBtn" aria-label="Close">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -247,30 +247,18 @@
         </div>
 
         <form class="modal-form" id="addMemberForm" autocomplete="off">
-            <div class="form-group">
-                <label for="addFullName">Full name *</label>
-                <input type="text" id="addFullName" required>
-            </div>
+            <p class="invite-hint">Pick a role, generate a link, and share it. Whoever opens it lands straight on the signup page — they'll fill in their own name, contact and flat number. The link works only once.</p>
 
-            <div class="form-group">
-                <label for="addEmail">Email</label>
-                <div class="autocomplete-wrapper">
-                    <input type="email" id="addEmail" class="autocomplete-input" placeholder="name@example.com" pattern="[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}" title="Enter a valid email address">
-                    <ul class="autocomplete-list" id="addEmailList"></ul>
+            <div id="inviteLinkResultWrap" style="display:none;">
+                <div class="form-group">
+                    <label>Shareable signup link</label>
+                    <div class="invite-link-row">
+                        <input type="text" id="inviteLinkOutput" readonly>
+                        <button type="button" class="btn-invite-copy" id="inviteLinkCopyBtn">Copy</button>
+                        <button type="button" class="btn-invite-copy" id="inviteLinkShareBtn">Share</button>
+                    </div>
+                    <div class="hint-msg" id="inviteLinkNote">This link can only be used once and is for <span id="inviteLinkRoleNote">Resident</span> signup.</div>
                 </div>
-            </div>
-
-            <div class="form-group">
-                <label for="addPhone">Phone</label>
-                <div class="input-group">
-                    <span class="input-prefix">+91</span>
-                    <input type="tel" id="addPhone" placeholder="9988776655" maxlength="10" pattern="[0-9]{10}" title="Enter exactly 10 digits">
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label for="addFlatNumber">Flat number *</label>
-                <input type="text" id="addFlatNumber" placeholder="e.g. B-302" required>
             </div>
 
             <div class="modal-footer-actions">
@@ -280,7 +268,7 @@
 
                 <div class="action-buttons-wrap">
                     <button type="button" class="btn-cancel-modal" id="addMemberCancelBtn">Cancel</button>
-                    <button type="submit" class="btn-submit-modal">Add member</button>
+                    <button type="submit" class="btn-submit-modal" id="generateLinkBtn">Generate Link</button>
                 </div>
             </div>
         </form>
