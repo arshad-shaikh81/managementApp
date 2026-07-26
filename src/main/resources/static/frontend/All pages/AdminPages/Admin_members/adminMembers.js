@@ -363,8 +363,9 @@ let currentSearch = "";
 let deletingMemberId = null;
 
 function getInitials(name){
-    return name
-        .trim()
+    const cleaned = (name || '').replace(/[^\p{L}\s]/gu, '').trim();
+    if (!cleaned) return '?';
+    return cleaned
         .split(/\s+/)
         .map(p => p[0])
         .join('')

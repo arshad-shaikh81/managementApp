@@ -7,10 +7,12 @@ const API_BASE_URL = 'https://managementapp-38ex.onrender.com';
 // a colored circle with their name initials (same style used in the Members list).
 let currentAvatarName = '';
 
-// Generate initials (e.g. "shaikh arshad" -> "SA")
+// Generate initials (e.g. "shaikh arshad" -> "SA"). Strips emojis/symbols
+// first so a name like "Salmon bhai 💪" gives "SB", not a broken emoji char.
 function getAvatarInitials(name) {
-    if (!name || name.trim() === '') return '?';
-    const words = name.trim().split(/\s+/);
+    const cleaned = (name || '').replace(/[^\p{L}\s]/gu, '').trim();
+    if (!cleaned) return '?';
+    const words = cleaned.split(/\s+/);
     if (words.length === 1) {
         return words[0][0].toUpperCase();
     }

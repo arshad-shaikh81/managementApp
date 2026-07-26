@@ -419,8 +419,9 @@ const API_BASE_URL = "https://managementapp-38ex.onrender.com";
 let currentAvatarName = '';
 
 function getAvatarInitials(name) {
-    if (!name || name.trim() === '') return '?';
-    const words = name.trim().split(/\s+/);
+    const cleaned = (name || '').replace(/[^\p{L}\s]/gu, '').trim();
+    if (!cleaned) return '?';
+    const words = cleaned.split(/\s+/);
     if (words.length === 1) {
         return words[0][0].toUpperCase();
     }
