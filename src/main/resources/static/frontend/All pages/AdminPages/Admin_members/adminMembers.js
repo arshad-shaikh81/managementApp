@@ -548,7 +548,7 @@ addMemberForm.addEventListener('submit', async function(e){
 
     const isModeAdmin = document.getElementById('addRoleToggle').checked;
     if (isModeAdmin && getAdminCount() >= 3) {
-        showToast("Only 4 sub-admins are allowed.");
+        showToast("Only 3 sub-admins are allowed.");
         return;
     }
 
@@ -738,7 +738,7 @@ editMemberForm.addEventListener('submit', async function(e){
     const isModeAdmin = document.getElementById('editRoleToggle').checked;
 
     if (isModeAdmin && getAdminCount(editingMemberId) >= 3) {
-        showToast("Only 4 sub-admins are allowed.");
+        showToast("Only 3 sub-admins are allowed.");
         return;
     }
 
