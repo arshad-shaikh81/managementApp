@@ -830,6 +830,7 @@ img, svg { max-width: 100%; }
     margin-top: 10px;
     width: 100%;
     gap: 12px;
+    height: 27px;
 }
 
 .action-buttons-wrap {
@@ -1791,7 +1792,6 @@ img, svg { max-width: 100%; }
     width: 100%;
     box-sizing: border-box;
     text-align: left;
-    margin-bottom: -5px;
 }
 
 /* Responsive: stack Copy/Share under the input on narrow screens */
