@@ -821,25 +821,44 @@ img, svg { max-width: 100%; }
     border-radius: 0;
     outline: none !important;
 }
-
-/* Clean footer alignment: Toggle on Left, Buttons on Right */
+/* --- NEW FIXED CODE --- */
+/* Force slider and action buttons onto the EXACT SAME LINE */
 .modal-footer-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important; /* Prevents slider from dropping below */
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    margin-top: 20px;
+    gap: 12px;
+}
+
+.mode-toggle-wrap {
     display: flex;
     align-items: center;
-    justify-content: space-between; /* Pushes toggle left, buttons right */
-    width: 100%;
-    margin-top: 24px;
-    gap: 12px;
+    flex-shrink: 0; /* Prevents slider from shrinking */
 }
 
 .action-buttons-wrap {
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-left: auto; /* Ensures buttons stay on the far right */
+    margin-left: auto;
+    flex-shrink: 0; /* Keeps buttons together on the right */
 }
 
-/* Ensure buttons and toggle don't wrap onto new lines unexpectedly */
+.btn-cancel-modal,
+.btn-submit-modal {
+    white-space: nowrap;
+}
+.action-buttons-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto; /* Guarantees buttons stay pushed to the right side */
+}
+
 .btn-cancel-modal,
 .btn-submit-modal {
     white-space: nowrap;
