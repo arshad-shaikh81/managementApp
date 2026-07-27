@@ -439,13 +439,13 @@ function refreshRoleToggleLimit(){
     let note = document.getElementById('subAdminCapNote');
 
     if (capReached) {
-        addRoleToggle.checked = false; // force back to Resident
+        addRoleToggle.checked = false;
         if (!note) {
             note = document.createElement('div');
             note.id = 'subAdminCapNote';
             note.className = 'hint-msg sub-admin-cap-note';
             note.textContent = 'Sub-Admin limit reached (3/3) — new links can only be for Resident.';
-            addRoleToggle.closest('.mode-toggle-wrap').insertAdjacentElement('afterend', note);
+            addMemberForm.insertBefore(note, document.querySelector('.modal-footer-actions'));
         }
         addRoleToggle.disabled = true;
     } else {
@@ -453,7 +453,6 @@ function refreshRoleToggleLimit(){
         addRoleToggle.disabled = false;
     }
 }
-
 function openAddMemberModal(){
     addMemberForm.reset();
     addRoleToggle.checked = false;
