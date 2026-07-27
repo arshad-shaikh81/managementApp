@@ -15,6 +15,22 @@ const INVITE_SIGNUP_PATH = '/ResidentPage/Signin_page/signinPage.html';
 const INVITE_TOKEN_JSON_KEY = 'token';
 // =====================================================================
 
+const API_BASE = 'https://managementapp-38ex.onrender.com';
+
+// ---------- Warm up the backend as early as possible ----------
+// Render free tier sleeps the server after ~15 min idle; the first request
+// after that can take 20-50s. Firing a harmless GET the instant the page
+// loads means that cold-start delay happens while the admin is looking at
+// the table, not when they click "Generate Link" later.
+(function warmUpBackend(){
+    const token = sessionStorage.getItem('token');
+    if (!token) return;
+    fetch(`${API_BASE}/api/members`, {
+        method: 'GET',
+        headers: { 'Authorization': 'Bearer ' + token }
+    }).catch(() => {});
+})();
+
 // ---------- Populate logged-in admin's info ----------
 (function populateAdminInfo(){
     const name = sessionStorage.getItem('name') || 'Admin';
@@ -60,7 +76,7 @@ const INVITE_TOKEN_JSON_KEY = 'token';
 
     const token = sessionStorage.getItem('token');
     if (avatarEl && token) {
-        fetch('https://managementapp-38ex.onrender.com/api/auth/me', {
+        fetch(`${API_BASE}/api/auth/me`, {
             method: 'GET',
             headers: { 'Authorization': 'Bearer ' + token }
         })
@@ -176,7 +192,6 @@ document.addEventListener('click', function(){
 // ================= MEMBERS SECTION =================
 // Real data ab yahan se aati hai: GET /api/members (backed by MemberController +
 // UserRepository, scoped to the logged-in admin's society via JWT).
-const API_BASE = 'https://managementapp-38ex.onrender.com';
 let membersData = [];
 let currentUserRole = null; // 'Admin' | 'Sub-Admin' | 'Resident' — of the logged-in user
 
@@ -388,9 +403,7 @@ document.getElementById('memberSearchInput').addEventListener('input', function(
 // ---------- Add Member Modal Logic (INVITE-LINK VERSION) ----------
 // NOTE: the old manual-entry fields (addFullName, addEmail, addPhone,
 // addFlatNumber) no longer exist in the HTML — this modal now only
-// generates a one-time invite link. All references to the old fields
-// have been removed; that's what was crashing the script and blocking
-// loadMembers() from ever running.
+// generates a one-time invite link.
 const addMemberOverlay = document.getElementById('addMemberOverlay');
 const addMemberForm = document.getElementById('addMemberForm');
 const addRoleToggle = document.getElementById('addRoleToggle');
@@ -401,13 +414,26 @@ const inviteLinkCopyBtn = document.getElementById('inviteLinkCopyBtn');
 const inviteLinkShareBtn = document.getElementById('inviteLinkShareBtn');
 const generateLinkBtn = document.getElementById('generateLinkBtn');
 
+// Saved so we can restore the button's original label after a spinner state.
+const GENERATE_LABEL_DEFAULT = 'Generate Link';
+const GENERATE_LABEL_AGAIN = 'Generate Another';
+
+function setGenerateBtnLoading(isLoading){
+    if (isLoading) {
+        generateLinkBtn.disabled = true;
+        generateLinkBtn.innerHTML = `<span class="btn-spinner"></span> Generating…`;
+    } else {
+        generateLinkBtn.disabled = false;
+    }
+}
+
 function openAddMemberModal(){
     addMemberForm.reset();
     addRoleToggle.checked = false;
     inviteLinkResultWrap.style.display = 'none';
     inviteLinkOutput.value = '';
-    generateLinkBtn.textContent = 'Generate Link';
     generateLinkBtn.disabled = false;
+    generateLinkBtn.textContent = GENERATE_LABEL_DEFAULT;
     addMemberOverlay.classList.add('show');
 }
 
@@ -434,8 +460,7 @@ addMemberForm.addEventListener('submit', async function(e){
 
     const role = isModeAdmin ? 'Sub-Admin' : 'Resident';
 
-    generateLinkBtn.disabled = true;
-    generateLinkBtn.textContent = 'Generating…';
+    setGenerateBtnLoading(true);
 
     try {
         const res = await fetch(`${API_BASE}/api/members/invite-link`, {
@@ -447,8 +472,8 @@ addMemberForm.addEventListener('submit', async function(e){
         if (!res.ok) {
             const msg = await res.text().catch(() => '');
             showToast(msg || 'Failed to generate invite link.');
-            generateLinkBtn.disabled = false;
-            generateLinkBtn.textContent = 'Generate Link';
+            setGenerateBtnLoading(false);
+            generateLinkBtn.textContent = GENERATE_LABEL_DEFAULT;
             return;
         }
 
@@ -461,12 +486,12 @@ addMemberForm.addEventListener('submit', async function(e){
         inviteLinkOutput.value = fullLink;
         inviteLinkRoleNote.textContent = returnedRole;
         inviteLinkResultWrap.style.display = 'block';
-        generateLinkBtn.textContent = 'Generate Another';
-        generateLinkBtn.disabled = false;
+        setGenerateBtnLoading(false);
+        generateLinkBtn.textContent = GENERATE_LABEL_AGAIN;
     } catch (err) {
         showToast('Could not reach the server. Please try again.');
-        generateLinkBtn.disabled = false;
-        generateLinkBtn.textContent = 'Generate Link';
+        setGenerateBtnLoading(false);
+        generateLinkBtn.textContent = GENERATE_LABEL_DEFAULT;
     }
 });
 
