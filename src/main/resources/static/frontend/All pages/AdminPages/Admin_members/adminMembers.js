@@ -429,31 +429,6 @@ function setGenerateBtnLoading(isLoading){
         generateLinkBtn.disabled = false;
     }
 }
-
-// Sub-admin toggle ke paas ek chhota inline note dikhata hai jab 3/3 cap
-// already reach ho chuki ho, aur toggle ko wapas Resident pe force kar deta
-// hai — isse "Only 3 sub-admins are allowed" wala surprise error kabhi nahi
-// aata, limit pehle hi UI mein saaf dikh jaati hai.
-function refreshRoleToggleLimit(){
-    const capReached = getAdminCount() >= 3;
-    let note = document.getElementById('subAdminCapNote');
-
-    if (capReached) {
-        addRoleToggle.checked = false; // force back to Resident
-        if (!note) {
-            note = document.createElement('div');
-            note.id = 'subAdminCapNote';
-            note.className = 'hint-msg sub-admin-cap-note';
-            note.textContent = 'Sub-Admin limit reached (3/3) — new links can only be for Resident.';
-            addRoleToggle.closest('.mode-toggle-wrap').insertAdjacentElement('afterend', note);
-        }
-        addRoleToggle.disabled = true;
-    } else {
-        if (note) note.remove();
-        addRoleToggle.disabled = false;
-    }
-}
-
 function openAddMemberModal(){
     addMemberForm.reset();
     addRoleToggle.checked = false;
