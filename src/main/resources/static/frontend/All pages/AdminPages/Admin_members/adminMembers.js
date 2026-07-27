@@ -235,14 +235,17 @@ async function loadMembers() {
 }
 
 // ================= HELPER FUNCTIONS (TOAST & ADMIN LIMIT) =================
-function showToast(message) {
+// type: 'error' (default, red) or 'success' (green) — so a "Link copied"
+// confirmation doesn't look like a failure message.
+function showToast(message, type = 'error') {
     const toast = document.getElementById('toastNotification');
     if (!toast) return;
 
     toast.textContent = message;
-    toast.classList.remove('show');
+    toast.classList.remove('show', 'toast-success', 'toast-error');
     void toast.offsetWidth;
 
+    toast.classList.add(type === 'success' ? 'toast-success' : 'toast-error');
     toast.classList.add('show');
     setTimeout(() => {
         toast.classList.remove('show');
@@ -427,6 +430,30 @@ function setGenerateBtnLoading(isLoading){
     }
 }
 
+// Sub-admin toggle ke paas ek chhota inline note dikhata hai jab 3/3 cap
+// already reach ho chuki ho, aur toggle ko wapas Resident pe force kar deta
+// hai — isse "Only 3 sub-admins are allowed" wala surprise error kabhi nahi
+// aata, limit pehle hi UI mein saaf dikh jaati hai.
+function refreshRoleToggleLimit(){
+    const capReached = getAdminCount() >= 3;
+    let note = document.getElementById('subAdminCapNote');
+
+    if (capReached) {
+        addRoleToggle.checked = false; // force back to Resident
+        if (!note) {
+            note = document.createElement('div');
+            note.id = 'subAdminCapNote';
+            note.className = 'hint-msg sub-admin-cap-note';
+            note.textContent = 'Sub-Admin limit reached (3/3) — new links can only be for Resident.';
+            addRoleToggle.closest('.mode-toggle-wrap').insertAdjacentElement('afterend', note);
+        }
+        addRoleToggle.disabled = true;
+    } else {
+        if (note) note.remove();
+        addRoleToggle.disabled = false;
+    }
+}
+
 function openAddMemberModal(){
     addMemberForm.reset();
     addRoleToggle.checked = false;
@@ -434,6 +461,7 @@ function openAddMemberModal(){
     inviteLinkOutput.value = '';
     generateLinkBtn.disabled = false;
     generateLinkBtn.textContent = GENERATE_LABEL_DEFAULT;
+    refreshRoleToggleLimit();
     addMemberOverlay.classList.add('show');
 }
 
@@ -499,11 +527,11 @@ inviteLinkCopyBtn.addEventListener('click', async function(){
     if (!inviteLinkOutput.value) return;
     try {
         await navigator.clipboard.writeText(inviteLinkOutput.value);
-        showToast('Link copied to clipboard.');
+        showToast('Link copied to clipboard.', 'success');
     } catch (err) {
         inviteLinkOutput.select();
         document.execCommand('copy');
-        showToast('Link copied to clipboard.');
+        showToast('Link copied to clipboard.', 'success');
     }
 });
 
@@ -522,7 +550,7 @@ inviteLinkShareBtn.addEventListener('click', async function(){
     } else {
         try {
             await navigator.clipboard.writeText(inviteLinkOutput.value);
-            showToast('Sharing not supported on this browser — link copied instead.');
+            showToast('Sharing not supported on this browser — link copied instead.', 'success');
         } catch (err) {
             showToast('Sharing not supported on this browser.');
         }
@@ -713,4 +741,8 @@ editMemberForm.addEventListener('submit', async function(e){
 });
 
 // Initial load — fetch real members from the backend and render them
-loadMembers();
+loadMembers().then(() => {
+    // If the Add Member modal happens to already be open (unlikely on
+    // initial load, but harmless to guard for), keep the toggle limit in sync.
+    if (addMemberOverlay.classList.contains('show')) refreshRoleToggleLimit();
+});
