@@ -822,23 +822,28 @@ img, svg { max-width: 100%; }
     outline: none !important;
 }
 
+/* Clean footer alignment: Toggle on Left, Buttons on Right */
 .modal-footer-actions {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
     align-items: center;
-    margin-top: 10px;
+    justify-content: space-between; /* Pushes toggle left, buttons right */
     width: 100%;
+    margin-top: 24px;
     gap: 12px;
 }
 
 .action-buttons-wrap {
     display: flex;
+    align-items: center;
     gap: 10px;
-    flex-shrink: 0;
-    flex-wrap: wrap;
+    margin-left: auto; /* Ensures buttons stay on the far right */
 }
 
+/* Ensure buttons and toggle don't wrap onto new lines unexpectedly */
+.btn-cancel-modal,
+.btn-submit-modal {
+    white-space: nowrap;
+}
 .btn-cancel-modal {
     background: #ffffff;
     border: 1px solid #e2e8f0;

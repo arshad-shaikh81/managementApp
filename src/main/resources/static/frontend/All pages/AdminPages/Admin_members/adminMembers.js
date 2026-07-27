@@ -443,11 +443,13 @@ function refreshRoleToggleLimit(){
 
     if (capReached) {
         addRoleToggle.checked = false; // Force toggle back to Resident
-        addRoleToggle.disabled = true;  // Disable the toggle switch
+            showToast("Only 3 sub-admins are allowed.");
+            return;
     } else {
         addRoleToggle.disabled = false; // Enable toggle switch
     }
 }
+
 function openAddMemberModal(){
     addMemberForm.reset();
     addRoleToggle.checked = false;
