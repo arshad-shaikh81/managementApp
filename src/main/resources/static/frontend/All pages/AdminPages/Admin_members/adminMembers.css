@@ -647,8 +647,8 @@ img, svg { max-width: 100%; }
     align-items: center;
     flex-shrink: 0;
     width: 100%;
+    margin-bottom: 12px;
 }
-
 .mode-slider {
     -webkit-appearance: none;
     appearance: none;
@@ -822,11 +822,10 @@ img, svg { max-width: 100%; }
     border-radius: 0;
     outline: none !important;
 }
-
 .modal-footer-actions {
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: center;
     margin-top: 10px;
     width: 100%;
