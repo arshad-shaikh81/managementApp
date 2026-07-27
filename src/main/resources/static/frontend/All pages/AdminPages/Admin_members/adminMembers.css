@@ -644,7 +644,7 @@ img, svg { max-width: 100%; }
 /* ================= SMALLER SLIDER TOGGLE FOR MODALS ================= */
 .mode-toggle-wrap {
     display: flex;
-    align-items: center;
+    /*align-items: center;*/
     flex-shrink: 0;
     width: 100%;
     margin-bottom: 12px;
@@ -660,8 +660,8 @@ img, svg { max-width: 100%; }
     cursor: pointer;
     outline: none;
     transition: background 0.3s ease;
-    margin: 0;
     flex-shrink: 0;
+    margin: 40px 0 0;
 }
 
 .mode-slider::after {
