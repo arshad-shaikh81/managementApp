@@ -661,7 +661,6 @@ img, svg { max-width: 100%; }
     outline: none;
     transition: background 0.3s ease;
     flex-shrink: 0;
-    margin: 40px 0 0;
 }
 
 .mode-slider::after {
