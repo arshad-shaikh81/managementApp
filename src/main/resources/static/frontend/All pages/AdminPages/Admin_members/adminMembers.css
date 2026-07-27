@@ -661,9 +661,8 @@ img, svg { max-width: 100%; }
     transition: background 0.3s ease;
     margin: 0;
     flex-shrink: 0;
-    margin-top: 40px;
+    margin-right: 77px;
 }
-
 .mode-slider::after {
     content: 'Resident';
     position: absolute;
@@ -833,8 +832,11 @@ img, svg { max-width: 100%; }
     width: 100% !important;
     margin-top: 20px;
     gap: 12px;
+    height: 30px;
 }
-
+#sliderBtn{
+    height: 30px;
+}
 .mode-toggle-wrap {
     display: flex;
     align-items: center;
@@ -847,6 +849,7 @@ img, svg { max-width: 100%; }
     gap: 10px;
     margin-left: auto;
     flex-shrink: 0; /* Keeps buttons together on the right */
+    height: 30px;
 }
 
 .btn-cancel-modal,
@@ -1416,7 +1419,7 @@ img, svg { max-width: 100%; }
     .modal-footer-actions {
         gap: 8px;
     }
-    .mode-slider { width: 112px; height: 27px; }
+    .mode-slider { width: 112px; height: 27px; margin-right: 70px;}
     .mode-slider::after { width: 62px; height: 21px; font-size: 9px; letter-spacing: 0; }
     .mode-slider:checked::after { transform: translateX(44px); }
     .btn-cancel-modal, .btn-submit-modal {
@@ -1431,7 +1434,7 @@ img, svg { max-width: 100%; }
     .edit-modal-actions {
         gap: 8px;
     }
-    .edit-modal-actions .mode-slider { width: 112px; height: 27px; }
+    .edit-modal-actions .mode-slider { width: 112px; margin-right: -80px; }
     .edit-modal-actions .mode-slider::after { width: 62px; height: 21px; font-size: 9px; letter-spacing: 0; }
     .edit-modal-actions .mode-slider:checked::after { transform: translateX(44px); }
     .edit-modal-actions .btn-cancel,
@@ -1541,7 +1544,7 @@ img, svg { max-width: 100%; }
         margin-top: 6px;
     }
     .action-buttons-wrap { gap: 6px; }
-    .mode-slider { width: 98px; height: 25px; }
+    .mode-slider { width: 98px; height: 25px; margin-right: 30px;}
     .mode-slider::after { width: 54px; height: 19px; font-size: 8px; letter-spacing: 0; }
     .mode-slider:checked::after { transform: translateX(38px); }
     .btn-cancel-modal, .btn-submit-modal {
