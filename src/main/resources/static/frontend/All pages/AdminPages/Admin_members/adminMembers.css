@@ -1777,6 +1777,16 @@ img, svg { max-width: 100%; }
 }
 
 /* Inline note shown next to the role toggle when the sub-admin cap is hit */
+.sub-admin-cap-note {
+    color: #b45309;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    margin-top: 8px;
+    display: inline-block;
+}
 
 /* Responsive: stack Copy/Share under the input on narrow screens */
 @media (max-width: 480px) {
