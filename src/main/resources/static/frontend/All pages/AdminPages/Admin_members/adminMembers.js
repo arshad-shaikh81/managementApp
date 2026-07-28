@@ -438,18 +438,19 @@ function refreshRoleToggleLimit(){
     const capReached = getAdminCount() >= 3;
     let note = document.getElementById('subAdminCapNote');
 
-    // Remove the message element if it exists in the DOM
-    if (note) note.remove();
-
     if (capReached) {
-        addRoleToggle.checked = false; // Force toggle back to Resident
-        if (generateLinkBtn.addEventListener("click")){
-            showToast("Only 3 sub-admins are allowed.");
-            addRoleToggle.checked = true;
+        addRoleToggle.checked = false; // force back to Resident
+        if (!note) {
+            note = document.createElement('div');
+            note.id = 'subAdminCapNote';
+            note.className = 'hint-msg sub-admin-cap-note';
+            note.textContent = 'Sub-Admin limit reached (3/3) — new links can only be for Resident.';
+            addRoleToggle.closest('.mode-toggle-wrap').insertAdjacentElement('afterend', note);
         }
-            return;
+        addRoleToggle.disabled = true;
     } else {
-        addRoleToggle.disabled = false; // Enable toggle switch
+        if (note) note.remove();
+        addRoleToggle.disabled = false;
     }
 }
 
