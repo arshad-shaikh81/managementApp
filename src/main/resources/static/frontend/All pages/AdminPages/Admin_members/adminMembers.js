@@ -448,7 +448,18 @@ function refreshRoleToggleLimit(){
             note.id = 'subAdminCapNote';
             note.className = 'hint-msg sub-admin-cap-note';
             note.textContent = 'Sub-Admin limit reached (3/3) — new links can only be for Resident.';
-            addRoleToggle.closest('.mode-toggle-wrap').insertAdjacentElement('afterend', note);
+
+            // FIXED: '.mode-toggle-wrap' didn't exist in the HTML, so
+            // .closest() returned null and calling .insertAdjacentElement on
+            // it crashed the whole function — which stopped openAddMemberModal()
+            // from ever reaching addMemberOverlay.classList.add('show'), so the
+            // modal never appeared. Falling back to inserting right after the
+            // toggle itself (or its parent) if the expected wrapper isn't found,
+            // so this can never block the modal from opening again.
+            const wrap = addRoleToggle.closest('.mode-toggle-wrap')
+                || addRoleToggle.parentElement
+                || addRoleToggle;
+            wrap.insertAdjacentElement('afterend', note);
         }
         addRoleToggle.disabled = true;
     } else {
