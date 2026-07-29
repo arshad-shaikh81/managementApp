@@ -5,8 +5,11 @@
 // 1) Where should the invite link point? Change this to the actual path
 //    of the page that reads ?token=... and calls
 //    /api/auth/register-via-invite (or whatever your RegisterViaInviteRequest
-//    endpoint is). Example guess based on your folder structure:
-const INVITE_SIGNUP_PATH = '/ResidentPage/Signin_page/signinPage.html';
+//    endpoint is).
+//    FIXED: was '/ResidentPage/Signin_page/signinPage.html' — but per your
+//    project tree, Signin_page actually lives under RagistrationPages, not
+//    ResidentPage. Updated below.
+const INVITE_SIGNUP_PATH = '/RagistrationPages/Signin_page/signinPage.html';
 
 // 2) Field name of the token in InviteLinkResponse's JSON. Your controller
 //    returns `new InviteLinkResponse(invite.getToken(), ...)` — if that
