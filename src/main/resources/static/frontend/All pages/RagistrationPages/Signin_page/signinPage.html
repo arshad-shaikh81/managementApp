@@ -18,7 +18,7 @@
                 <path d="M2 22h20"/>
             </svg>
         </div>
-        <h1>Management Hub</h1>
+        <h1>Asalib Park</h1>
         <p>Resident &amp; Management Portal</p>
     </div>
 
@@ -95,22 +95,7 @@
                 <div class="hint-msg" id="confirm-hint">Confirm your 4-digit PIN</div>
             </div>
 
-            <!-- SOCIETY NAME: searchable custom dropdown (hidden when joining via an invite link) -->
-            <div class="field" id="societySearchField">
-                <label for="societySearch">Society Name</label>
-                <div class="input-wrap autocomplete-wrapper">
-                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M6 22V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v18"/>
-                        <path d="M9 8h1M14 8h1M9 12h1M14 12h1M9 16h1M14 16h1"/>
-                        <path d="M2 22h20"/>
-                    </svg>
-                    <input spellcheck="false" type="text" id="societySearch" class="autocomplete-input" placeholder="Search your society..." autocomplete="off" required>
-                    <input type="hidden" id="society">
-                    <ul class="autocomplete-list" id="societyList"></ul>
-                </div>
-                <div class="hint-msg" id="society-hint"></div>
-            </div>
-
+            <!-- Shown only when joining via an invite link -->
             <div class="field" id="inviteSocietyField" style="display:none;">
                 <label for="inviteSocietyDisplay">Society</label>
                 <div class="input-wrap">
@@ -120,18 +105,6 @@
                         <path d="M2 22h20"/>
                     </svg>
                     <input type="text" id="inviteSocietyDisplay" disabled>
-                </div>
-            </div>
-
-            <div class="field" id="societyOtherField" style="display: none;">
-                <label for="societyOther">Enter Society Name</label>
-                <div class="input-wrap">
-                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M6 22V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v18"/>
-                        <path d="M9 8h1M14 8h1M9 12h1M14 12h1M9 16h1M14 16h1"/>
-                        <path d="M2 22h20"/>
-                    </svg>
-                    <input spellcheck="false" type="text" id="societyOther" placeholder="Type your society name">
                 </div>
             </div>
 
@@ -151,13 +124,6 @@
         </form>
 
         <div class="footer-links">
-            <a href="../Society_registration/societyRegistration.html">
-                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
-                </svg>
-                Register your society
-            </a>
-            <div class="divider"></div>
             <span>Already have an account? <a href="../Login_page/loginPage.html">Log in</a></span>
         </div>
     </div>
