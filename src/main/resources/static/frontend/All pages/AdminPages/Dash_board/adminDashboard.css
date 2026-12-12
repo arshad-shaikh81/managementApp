@@ -85,7 +85,7 @@ img, svg{
     width:36px;
     height:36px;
     border-radius:45%;
-    background:none;
+    background:none;   /* changed from var(--blue) */
     display:flex;
     align-items:center;
     justify-content:center;
@@ -360,12 +360,9 @@ img, svg{
     background:#fdecec;
     color:#e5484d;
 }
-
-/* ---------------- AVATAR (perfect round + loading) ---------------- */
 .avatar{
     width:36px;
     height:36px;
-    aspect-ratio:1 / 1;
     border-radius:50%;
     background:var(--blue);
     color:#fff;
@@ -380,21 +377,10 @@ img, svg{
 .avatar img{
     width:100%;
     height:100%;
-    object-fit:cover;      /* photo circle me crop hogi, stretch nahi */
+    object-fit:cover;
     border-radius:50%;
     display:block;
 }
-.avatar.loading{
-    background:linear-gradient(90deg,#e5e7eb 25%,#f3f4f6 50%,#e5e7eb 75%);
-    background-size:200% 100%;
-    animation:shimmer 1.2s ease-in-out infinite;
-    color:transparent;
-}
-@keyframes shimmer{
-    0%{ background-position:200% 0; }
-    100%{ background-position:-200% 0; }
-}
-
 .user-text{ min-width:0; }
 .user-text .uname{
     font-size:13.5px;
@@ -500,23 +486,7 @@ img, svg{
     font-weight:800;
     margin-bottom:6px;
     word-break:break-word;
-    min-height:32px;
-    display:flex;
-    align-items:center;
 }
-
-/* ---------- Loading spinner (stat cards) ---------- */
-.stat-loader{
-    display:inline-block;
-    width:24px;
-    height:24px;
-    border:3px solid var(--border);
-    border-top-color:var(--blue);
-    border-radius:50%;
-    animation:spin .7s linear infinite;
-}
-@keyframes spin{ to{ transform:rotate(360deg); } }
-
 .stat-sub{
     font-size:12.5px;
     color:var(--text-soft);
@@ -756,6 +726,10 @@ img, svg{
     flex-shrink:0;
 }
 
+/* Recent Activities / Recent Members / Latest Notices rows.
+   Every row is forced to a single line (icon | text+time | tag), matching
+   the reference layout: no wrapping, ellipsis on overflow, consistent
+   row height and vertical centering across all three panels. */
 .item{
     display:flex;
     align-items:center;
@@ -966,6 +940,17 @@ img, svg{
     .team-dropdown{ left:0; right:auto; }
 }
 
+
+@media (max-width:460px){
+    .footer-bottom{ flex-direction:column; align-items:flex-start; }
+    .footer-credits{
+        border-left:none;
+        padding-left:0;
+        flex-direction:column;
+        gap:4px;
+    }
+}
+
 /* =====================================================
    RESPONSIVE BREAKPOINTS
    ===================================================== */
@@ -977,7 +962,7 @@ img, svg{
     .lists{ grid-template-columns:1fr; }
 }
 
-/* ---- Narrow tablet ---- */
+/* ---- Narrow tablet (sidebar still visible, tighten spacing) ---- */
 @media (max-width: 900px){
     .main{ padding:0 22px 40px 22px; }
     .topbar{
@@ -989,7 +974,8 @@ img, svg{
     .bar{ width:18px;}
 }
 
-/* ---- Tablet / big phones ---- */
+/* ---- This is for Tablet and I pads like big screen of mobile---- */
+
 @media (max-width: 850px){
     .hamburger{ display:flex; }
 
@@ -1113,7 +1099,7 @@ img, svg{
     html, body{ overflow-x: hidden; }
 }
 
-/* ---- Mobile: off-canvas drawer ---- */
+/* ---- Mobile: collapse sidebar into off-canvas drawer ---- */
 @media (max-width: 700px){
     .hamburger{ display:flex; }
 
@@ -1259,7 +1245,6 @@ img, svg{
     .stat-icon{ width:32px; height:32px; }
     .stat-value{ font-size:21px; margin-bottom:4px; }
     .stat-sub{ font-size:11.5px; }
-    .stat-loader{ width:20px; height:20px; }
 
     .charts{ gap:12px;}
     #ChartMedia{ height: 290px; width:100%; padding: 16px 16px 16px 0px;}

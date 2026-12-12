@@ -309,11 +309,18 @@ img, svg { max-width: 100%; }
     font-weight: 700;
     font-size: 13px;
     flex-shrink: 0;
+    /* FIX: profile photo ab hamesha perfect circle (Admin, Sub-Admin, sab ke liye) */
+    overflow: hidden;
+}
+.avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    display: block;
 }
 
-/* Sirf Sub-Admin ke liye topbar (top-right) avatar bhi circle honi chahiye —
-   iske andar ka <img> pehle clip nahi ho raha tha kyunki overflow hidden aur
-   img ke apne border-radius/object-fit rules missing the. */
+/* Purani class compatible rakhi hai (JS abhi bhi lagati hai), ab har role ke liye same look */
 .avatar.avatar-subadmin {
     overflow: hidden;
 }
@@ -325,6 +332,34 @@ img, svg { max-width: 100%; }
 }
 .user-text .uname { font-size: 13.5px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
 .user-text .urole { font-size: 12px; color: var(--text-soft); }
+
+/* ================= LOADING SPINNER ================= */
+.loader-spinner {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border: 2px solid #dbe2f0;
+    border-top-color: var(--blue);
+    border-radius: 50%;
+    vertical-align: middle;
+    margin-right: 8px;
+    animation: loader-spin 0.7s linear infinite;
+}
+.loader-spinner.small {
+    width: 13px;
+    height: 13px;
+    border-width: 2px;
+    margin-right: 6px;
+}
+@keyframes loader-spin {
+    to { transform: rotate(360deg); }
+}
+.table-loading {
+    text-align: center;
+    padding: 40px 0 !important;
+    color: var(--text-soft);
+    font-size: 14px;
+}
 
 /* ================= MEMBERS SECTION ================= */
 .members-header {
@@ -446,9 +481,6 @@ img, svg { max-width: 100%; }
     border-radius: 50%;
 }
 
-/* Sirf Sub-Admin members ke avatar ke liye — image square dikh rahi thi,
-   isliye yaha force circle kar rahe hain. Admin/Resident avatars is class
-   ko use nahi karte, so unka look bilkul waisa hi rahega. */
 .member-avatar-subadmin,
 .member-avatar-subadmin img {
     border-radius: 50% !important;
@@ -917,6 +949,7 @@ img, svg { max-width: 100%; }
     font-weight: 700;
     font-size: 18px;
     flex-shrink: 0;
+    overflow: hidden;
 }
 .view-modal-name-row {
     display: flex;

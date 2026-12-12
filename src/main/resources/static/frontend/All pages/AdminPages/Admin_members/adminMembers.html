@@ -179,7 +179,10 @@
             <div class="members-header">
                 <div>
                     <h1 class="members-title">Members</h1>
-                    <p class="members-subtitle" id="membersSubtitle">12 residents across all wings</p>
+                    <!-- FIX: hardcoded "12" hata diya, ab loading dikhega jab tak data nahi aata -->
+                    <p class="members-subtitle" id="membersSubtitle">
+                        <span class="loader-spinner small"></span> Loading members...
+                    </p>
                 </div>
                 <button class="btn-add-member" id="addMemberBtn">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -214,13 +217,19 @@
                         </tr>
                         </thead>
                         <tbody id="membersTableBody">
-                        <!-- Rows injected by adminMembers.js -->
+                        <tr>
+                            <td colspan="5" class="table-loading">
+                                <span class="loader-spinner"></span> Loading members...
+                            </td>
+                        </tr>
                         </tbody>
                     </table>
                 </div>
 
                 <div class="members-footer">
-                    <div class="members-count-info" id="membersCountInfo">12 members</div>
+                    <div class="members-count-info" id="membersCountInfo">
+                        <span class="loader-spinner small"></span> Loading...
+                    </div>
                 </div>
 
             </div>

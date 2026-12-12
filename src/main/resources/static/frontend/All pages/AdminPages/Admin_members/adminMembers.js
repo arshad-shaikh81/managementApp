@@ -89,6 +89,7 @@ const API_BASE = 'https://managementapp-38ex.onrender.com';
                     avatarEl.dataset.name = data.name;
                 }
                 if (data && data.avatar) {
+                    // Photo ab CSS (.avatar img) ki wajah se hamesha round dikhegi
                     avatarEl.innerHTML = `<img src="${data.avatar}" alt="Profile Photo" onerror="window.showAvatarInitialsFallback(this)">`;
                     avatarEl.style.padding = '0';
                 } else if (data && data.name) {
@@ -98,8 +99,7 @@ const API_BASE = 'https://managementapp-38ex.onrender.com';
                 if (data && data.role && uroleEl) {
                     uroleEl.textContent = data.role === 'Admin' ? 'Society Admin' : data.role;
                 }
-                // Topbar (top-right corner) ki apni photo bhi Sub-Admin ke liye
-                // circle honi chahiye — sirf Sub-Admin ke liye class lagayi hai.
+                // Purani class compatible rakhi hai (ab har role ke liye round hai)
                 if (data && data.role === 'Sub-Admin') {
                     avatarEl.classList.add('avatar-subadmin');
                 } else {
@@ -198,6 +198,9 @@ document.addEventListener('click', function(){
 let membersData = [];
 let currentUserRole = null; // 'Admin' | 'Sub-Admin' | 'Resident' — of the logged-in user
 
+// FIX: jab tak data load nahi hota tab tak true rahega, taaki spinner dikhe
+let isLoading = true;
+
 function authHeaders() {
     const token = sessionStorage.getItem('token');
     return token ? { 'Authorization': 'Bearer ' + token } : {};
@@ -233,8 +236,14 @@ async function fetchMembersFromAPI() {
 
 // Members list ko real data se load karke table render karta hai
 async function loadMembers() {
-    await fetchMembersFromAPI();
-    renderMembersTable();
+    isLoading = true;
+    renderMembersTable();          // pehle loading state dikhao
+    try {
+        await fetchMembersFromAPI();
+    } finally {
+        isLoading = false;         // success ho ya fail, loading band
+        renderMembersTable();
+    }
 }
 
 // ================= HELPER FUNCTIONS (TOAST & ADMIN LIMIT) =================
@@ -386,18 +395,28 @@ function renderMemberRow(m){
 
 function renderMembersTable(){
     const tbody = document.getElementById('membersTableBody');
+    const subtitleEl = document.getElementById('membersSubtitle');
+    const countEl = document.getElementById('membersCountInfo');
+
+    // Jab tak data nahi aata, numbers ki jagah loading dikhao
+    if (isLoading) {
+        tbody.innerHTML = `<tr><td colspan="5" class="table-loading"><span class="loader-spinner"></span> Loading members...</td></tr>`;
+        subtitleEl.innerHTML = `<span class="loader-spinner small"></span> Loading members...`;
+        countEl.innerHTML = `<span class="loader-spinner small"></span> Loading...`;
+        return;
+    }
+
     const filtered = getFilteredMembers();
 
     if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text-soft);">No members found.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="table-loading">No members found.</td></tr>`;
     } else {
         tbody.innerHTML = filtered.map(renderMemberRow).join('');
     }
 
-    document.getElementById('membersSubtitle').textContent =
+    subtitleEl.textContent =
         `${membersData.filter(m => !(m.role === 'Admin' && isOwnRow(m))).length} residents across all wings`;
-
-    document.getElementById('membersCountInfo').textContent = `${filtered.length} members`;
+    countEl.textContent = `${filtered.length} members`;
 }
 
 // Search input
@@ -449,13 +468,8 @@ function refreshRoleToggleLimit(){
             note.className = 'hint-msg sub-admin-cap-note';
             note.textContent = 'Sub-Admin limit reached (3/3) — new links can only be for Resident.';
 
-            // FIXED: '.mode-toggle-wrap' didn't exist in the HTML, so
-            // .closest() returned null and calling .insertAdjacentElement on
-            // it crashed the whole function — which stopped openAddMemberModal()
-            // from ever reaching addMemberOverlay.classList.add('show'), so the
-            // modal never appeared. Falling back to inserting right after the
-            // toggle itself (or its parent) if the expected wrapper isn't found,
-            // so this can never block the modal from opening again.
+            // Fallback: agar '.mode-toggle-wrap' na mile to toggle ke parent ke baad
+            // insert karo, taaki modal kabhi open hone se na ruke.
             const wrap = addRoleToggle.closest('.mode-toggle-wrap')
                 || addRoleToggle.parentElement
                 || addRoleToggle;
