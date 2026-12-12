@@ -20,11 +20,9 @@ window.showAvatarInitialsFallback = function (imgEl) {
 
 // ---------- Populate logged-in admin's info ----------
 (function populateAdminInfo(){
-    // Instant paint from sessionStorage (fast, no flash of "Loading...") —
-    // this gets overwritten below with fresh data from the backend, which
-    // is the source of truth (sessionStorage goes stale after profile edits).
     const cachedName = sessionStorage.getItem('name') || 'Admin';
     const cachedEmail = sessionStorage.getItem('email') || '';
+    const token = sessionStorage.getItem('token');
 
     const avatarEl = document.querySelector('#userBtn .avatar');
     const unameEl = document.querySelector('#userBtn .uname');
@@ -32,20 +30,22 @@ window.showAvatarInitialsFallback = function (imgEl) {
     const dropdownEmailEl = document.querySelector('.dropdown-email');
 
     currentAvatarName = cachedName;
+
+    // Avatar: jab tak backend se real photo na aaye, shimmer loading circle dikhao
     if (avatarEl) {
-        avatarEl.innerHTML = getAvatarInitials(cachedName);
+        if (token) {
+            avatarEl.innerHTML = '';
+            avatarEl.classList.add('loading');
+        } else {
+            avatarEl.innerHTML = getAvatarInitials(cachedName);
+        }
         avatarEl.style.padding = '';
     }
     if (unameEl) unameEl.textContent = cachedName;
     if (dropdownEmailEl && cachedEmail) dropdownEmailEl.textContent = cachedEmail;
 
-    // Expose the first name for the greeting below (updated again once fresh data arrives)
     window.__loggedInFirstName = cachedName.trim().split(/\s+/)[0] || cachedName;
 
-    // Fetch the real, up-to-date profile from the backend — this is what
-    // actually drives the name/email/avatar shown, so edits made on the
-    // Profile page show up here immediately instead of the stale login-time cache.
-    const token = sessionStorage.getItem('token');
     if (token) {
         fetch('https://managementapp-38ex.onrender.com/api/auth/me', {
             method: 'GET',
@@ -53,7 +53,13 @@ window.showAvatarInitialsFallback = function (imgEl) {
         })
             .then(res => res.ok ? res.json() : null)
             .then(data => {
-                if (!data) return;
+                // Loading shimmer hatao
+                if (avatarEl) avatarEl.classList.remove('loading');
+
+                if (!data) {
+                    if (avatarEl) avatarEl.innerHTML = getAvatarInitials(cachedName);
+                    return;
+                }
 
                 const freshName = data.name || cachedName;
                 const freshEmail = data.email || cachedEmail;
@@ -62,7 +68,6 @@ window.showAvatarInitialsFallback = function (imgEl) {
                 if (dropdownEmailEl && freshEmail) dropdownEmailEl.textContent = freshEmail;
                 if (uroleEl && data.role) uroleEl.textContent = data.role === 'Admin' ? 'Society Admin' : data.role;
 
-                // Keep sessionStorage in sync too, so the cache isn't stale next load
                 sessionStorage.setItem('name', freshName);
                 if (freshEmail) sessionStorage.setItem('email', freshEmail);
 
@@ -77,7 +82,12 @@ window.showAvatarInitialsFallback = function (imgEl) {
                 window.__loggedInFirstName = freshName.trim().split(/\s+/)[0] || freshName;
                 refreshGreeting();
             })
-            .catch(() => { /* cached fallback already shown, no big deal */ });
+            .catch(() => {
+                if (avatarEl) {
+                    avatarEl.classList.remove('loading');
+                    avatarEl.innerHTML = getAvatarInitials(cachedName);
+                }
+            });
     }
 })();
 
@@ -128,7 +138,7 @@ document.getElementById('nav').addEventListener('click', function(e){
         closeSidebar();
         setTimeout(() => {
             window.location.href = href;
-        }, 300); // matches CSS transition duration
+        }, 300);
         return;
     }
 
@@ -250,31 +260,30 @@ const chartData = [
 ];
 
 // =====================================================
-// ---------- STAT CARDS (computed from real data)
+// ---------- STAT CARDS
 // =====================================================
 const pendingComplaintsCount = complaintsData.filter(c => c.status === 'Pending').length;
 const latestCollectedMonth = [...chartData].reverse().find(d => d.collected > 0);
 
-document.getElementById('statMembersValue').textContent = allMembers.length;
+// Total Members: pehle spinner dikhao (hardcoded 12 nahi), real count aane par replace hoga
+document.getElementById('statMembersValue').innerHTML = '<span class="stat-loader"></span>';
 document.getElementById('statComplaintsValue').textContent = pendingComplaintsCount;
 document.getElementById('statNoticesValue').textContent = allNotices.length + (allNotices.length > 5 ? '+' : '');
 document.getElementById('statCollectionValue').textContent = '₹' + latestCollectedMonth.collected.toLocaleString('en-IN');
 
-// Total Members card ko real DB count se overwrite karta hai (upar wala
-// allMembers.length sirf fallback hai jab tak real data aa nahi jaata,
-// taaki card khaali na dikhe).
 (async function loadRealMemberCount(){
+    const el = document.getElementById('statMembersValue');
     const token = sessionStorage.getItem('token');
-    if (!token) return;
+    if (!token) { el.textContent = '0'; return; }
     try {
         const res = await fetch('https://managementapp-38ex.onrender.com/api/members', {
             headers: { 'Authorization': 'Bearer ' + token }
         });
-        if (!res.ok) return;
+        if (!res.ok) throw new Error('failed');
         const members = await res.json();
-        document.getElementById('statMembersValue').textContent = members.length;
+        el.textContent = members.length;
     } catch (err) {
-        // Fetch fail ho jaaye toh fallback count hi dikhta rahega
+        el.textContent = '—';   // fail hone par galat count nahi dikhega
     }
 })();
 
@@ -328,9 +337,6 @@ donutWrap.innerHTML = `
 const donutTooltip = document.getElementById('donutTooltip');
 const donutArcs = donutWrap.querySelectorAll('.donut-arc');
 
-// ---------- Arc Sweep (Circular Reveal) animation on dashboard load ----------
-// A single continuous line sweeps once around the full circle; each color
-// segment gets "painted in" the moment the sweep passes over it.
 function easeOutCubic(t){ return 1 - Math.pow(1 - t, 3); }
 
 function animateDonutSweep(duration){
@@ -469,7 +475,7 @@ activities.forEach((a, i) => {
 });
 
 // =====================================================
-// ---------- Recent Members (real member list, top 5)
+// ---------- Recent Members (top 5)
 // =====================================================
 const recentMembers = allMembers.slice(0, 5);
 const membersList = document.getElementById('membersList');
@@ -487,7 +493,7 @@ recentMembers.forEach((m, i) => {
 });
 
 // =====================================================
-// ---------- Latest Notices (real notices list, top 5)
+// ---------- Latest Notices (top 5)
 // =====================================================
 const recentNotices = allNotices.slice(0, 5);
 const noticesList = document.getElementById('noticesList');
