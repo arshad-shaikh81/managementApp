@@ -25,10 +25,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const API_BASE_URL_INVITE = 'https://managementapp-38ex.onrender.com';
 
     const inviteBanner = document.getElementById('invite-banner');
-    const societySearchField = document.getElementById('societySearchField');
     const inviteSocietyField = document.getElementById('inviteSocietyField');
     const inviteSocietyDisplay = document.getElementById('inviteSocietyDisplay');
-    const registerSocietyFooterLink = document.querySelector('.footer-links a[href*="Society_registration"]');
     const mainForm = document.querySelector('form');
     const submitBtnEl = document.querySelector('.submit-btn');
 
@@ -45,11 +43,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (inviteToken) {
         // While validating, hide the normal society picker so it doesn't
         // flash before we know whether this is an invite flow.
-        if (societySearchField) societySearchField.style.display = 'none';
-        if (registerSocietyFooterLink) {
-            const wrapper = registerSocietyFooterLink.closest('a') || registerSocietyFooterLink;
-            wrapper.style.display = 'none';
-        }
         if (submitBtnEl) {
             submitBtnEl.disabled = true;
             submitBtnEl.textContent = 'Checking invite link...';
@@ -231,122 +224,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ============================================
-    // Society Name: searchable, alphabetically
-    // sorted custom dropdown (replaces native <select>)
-    // ============================================
-    const societySearchInput = document.getElementById('societySearch');
-    const societyHiddenInput = document.getElementById('society');
-    const societyList = document.getElementById('societyList');
-    const societyOtherField = document.getElementById('societyOtherField');
-    const societyOtherInput = document.getElementById('societyOther');
-    const societyHint = document.getElementById('society-hint');
-
-    // Master list of societies. Add more names here as needed —
-    // they will always be sorted A→Z automatically. "Other" is
-    // always shown last, regardless of alphabetical order.
-    const SOCIETIES = ['Asalib Park'];
-
-    function getSortedSocietyOptions(query) {
-        const q = (query || '').trim().toLowerCase();
-        const matches = SOCIETIES
-            .filter((name) => name.toLowerCase().includes(q))
-            .sort((a, b) => a.localeCompare(b));
-        const otherMatches = 'other'.includes(q) || q === '';
-        return { matches, showOther: otherMatches };
-    }
-
-    function closeSocietyList() {
-        societyList.classList.remove('show');
-    }
-
-    function openSocietyList() {
-        renderSocietyList(societySearchInput.value);
-        societyList.classList.add('show');
-    }
-
-    function selectSociety(name, isOther) {
-        if (isOther) {
-            societyHiddenInput.value = '__other__';
-            societySearchInput.value = 'Other';
-            if (societyOtherField) societyOtherField.style.display = 'block';
-            if (societyOtherInput) {
-                societyOtherInput.required = true;
-                societyOtherInput.focus();
-            }
-        } else {
-            societyHiddenInput.value = name;
-            societySearchInput.value = name;
-            if (societyOtherField) societyOtherField.style.display = 'none';
-            if (societyOtherInput) {
-                societyOtherInput.required = false;
-                societyOtherInput.value = '';
-            }
-        }
-        if (societyHint) {
-            societyHint.textContent = '';
-            societyHint.className = 'hint-msg';
-        }
-        closeSocietyList();
-    }
-
-    function renderSocietyList(query) {
-        const { matches, showOther } = getSortedSocietyOptions(query);
-        societyList.innerHTML = '';
-
-        if (matches.length === 0 && !showOther) {
-            const li = document.createElement('li');
-            li.className = 'autocomplete-empty';
-            li.textContent = 'No society found';
-            societyList.appendChild(li);
-            return;
-        }
-
-        matches.forEach((name) => {
-            const li = document.createElement('li');
-            li.className = 'autocomplete-item';
-            li.textContent = name;
-            li.addEventListener('click', () => selectSociety(name, false));
-            societyList.appendChild(li);
-        });
-
-        if (showOther) {
-            const li = document.createElement('li');
-            li.className = 'autocomplete-item autocomplete-item-other';
-            li.textContent = 'Other';
-            li.addEventListener('click', () => selectSociety('Other', true));
-            societyList.appendChild(li);
-        }
-    }
-
-    function getSelectedSocietyName() {
-        if (!societyHiddenInput) return '';
-        if (societyHiddenInput.value === '__other__') {
-            return societyOtherInput ? societyOtherInput.value.trim() : '';
-        }
-        return societyHiddenInput.value;
-    }
-
-    if (societySearchInput) {
-        societySearchInput.addEventListener('focus', openSocietyList);
-        societySearchInput.addEventListener('input', () => {
-            // Typing invalidates any previously confirmed selection
-            // until the user picks an item from the list again.
-            societyHiddenInput.value = '';
-            if (societyOtherField) societyOtherField.style.display = 'none';
-            if (societyOtherInput) societyOtherInput.required = false;
-            renderSocietyList(societySearchInput.value);
-            societyList.classList.add('show');
-        });
-
-        document.addEventListener('click', (e) => {
-            const wrapper = societySearchInput.closest('.autocomplete-wrapper');
-            if (wrapper && !wrapper.contains(e.target)) {
-                closeSocietyList();
-            }
-        });
-    }
-
-    // ============================================
     // Form submission
     // ============================================
     const API_BASE_URL = 'https://managementapp-38ex.onrender.com';
@@ -357,10 +234,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const WAKE_UP_THRESHOLD_MS = 3000;
 
     function clearMessages() {
-        if (societyHint) {
-            societyHint.textContent = '';
-            societyHint.className = 'hint-msg';
-        }
         if (formMessage) {
             formMessage.textContent = '';
             formMessage.className = 'hint-msg';
@@ -392,27 +265,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            // Invite-link mode: society already fixed by the token, so skip
-            // the "pick your society" validation entirely.
-            let selectedSociety = null;
-            if (!inviteToken) {
-                selectedSociety = getSelectedSocietyName();
-                if (!selectedSociety) {
-                    if (societyHint) {
-                        societyHint.textContent = societyHiddenInput.value === '__other__'
-                            ? 'Please type your society name'
-                            : 'Please select your society from the list';
-                        societyHint.className = 'hint-msg error';
-                    }
-                    if (societyHiddenInput.value === '__other__' && societyOtherInput) {
-                        societyOtherInput.focus();
-                    } else {
-                        societySearchInput.focus();
-                    }
-                    return;
-                }
-            }
-
             if (!/^\d{4}$/.test(passwordInput.value)) {
                 passwordHint.textContent = 'Password must be exactly 4 digits';
                 passwordHint.className = 'hint-msg error';
@@ -441,7 +293,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     email: document.getElementById('email').value.trim(),
                     phoneNumber: document.getElementById('phone').value.trim(),
                     password: passwordInput.value,
-                    societyName: selectedSociety,
                     flatNumber: flatNumber
                 };
 
@@ -479,12 +330,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         setTimeout(() => {
                             window.location.href = '../Login_page/loginPage.html';
                         }, 1200);
-                    } else if (data && data.toLowerCase().includes('society not found')) {
-                        // Show this specific error right under the Society Name field
-                        if (societyHint) {
-                            societyHint.textContent = "This society isn't registered yet. Please check the name or register your society first.";
-                            societyHint.className = 'hint-msg error';
-                        }
                     } else {
                         if (formMessage) {
                             formMessage.textContent = data || 'Something went wrong. Please try again.';

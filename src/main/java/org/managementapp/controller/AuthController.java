@@ -2,7 +2,6 @@ package org.managementapp.controller;
 
 import org.managementapp.dto.LoginRequest;
 import org.managementapp.dto.LoginResponse;
-import org.managementapp.dto.RegisterSocietyRequest;
 import org.managementapp.dto.RegisterResidentRequest;
 import org.managementapp.dto.RegisterViaInviteRequest;
 import org.managementapp.dto.UpdateProfileRequest;
@@ -19,18 +18,7 @@ public class AuthController {
     @Autowired
     private AuthService authService;
 
-    // Society Register (Admin bhi isi se banega)
-    @PostMapping("/register-society")
-    public ResponseEntity<?> registerSociety(@RequestBody RegisterSocietyRequest request) {
-        try {
-            String message = authService.registerSociety(request);
-            return ResponseEntity.ok(message);
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
-    }
-
-    // Resident Register (existing society me join karega)
+    // Resident Register
     @PostMapping("/register-resident")
     public ResponseEntity<?> registerResident(@RequestBody RegisterResidentRequest request) {
         try {

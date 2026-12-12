@@ -6,7 +6,6 @@ public class RegisterResidentRequest {
     private String email;
     private String phoneNumber;
     private String password;
-    private String societyName;
     private String flatNumber;
 
     public String getName() {
@@ -39,14 +38,6 @@ public class RegisterResidentRequest {
 
     public void setPassword(String password) {
         this.password = password;
-    }
-
-    public String getSocietyName() {
-        return societyName;
-    }
-
-    public void setSocietyName(String societyName) {
-        this.societyName = societyName;
     }
 
     public String getFlatNumber() {

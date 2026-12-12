@@ -18,10 +18,6 @@ public class InviteToken {
     @Column(nullable = false, unique = true, length = 64)
     private String token;
 
-    @ManyToOne
-    @JoinColumn(name = "society_id", nullable = false)
-    private Society society;
-
     // "resident" ya "admin" (frontend "Sub-Admin" isi "admin" DB-role pe map hota hai,
     // MemberController ke isAdminRole() jaisa hi convention)
     @Column(nullable = false)
@@ -48,9 +44,6 @@ public class InviteToken {
 
     public String getToken() { return token; }
     public void setToken(String token) { this.token = token; }
-
-    public Society getSociety() { return society; }
-    public void setSociety(Society society) { this.society = society; }
 
     public String getRole() { return role; }
     public void setRole(String role) { this.role = role; }

@@ -4,28 +4,25 @@ import org.managementapp.dto.LoginRequest;
 import org.managementapp.dto.LoginResponse;
 import org.managementapp.dto.ProfileResponse;
 import org.managementapp.dto.RegisterResidentRequest;
-import org.managementapp.dto.RegisterSocietyRequest;
 import org.managementapp.dto.RegisterViaInviteRequest;
 import org.managementapp.dto.InviteInfoResponse;
 import org.managementapp.dto.UpdateProfileRequest;
 import org.managementapp.entity.InviteToken;
-import org.managementapp.entity.Society;
 import org.managementapp.entity.User;
 import org.managementapp.repository.InviteTokenRepository;
-import org.managementapp.repository.SocietyRepository;
 import org.managementapp.repository.UserRepository;
 import org.managementapp.security.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 public class AuthServiceImpl implements AuthService {
 
-    @Autowired
-    private SocietyRepository societyRepository;
+    // Single-society app: name comes from application.properties (app.society.name).
+    @Value("${app.society.name:Asalib Park}")
+    private String societyName;
 
     @Autowired
     private UserRepository userRepository;
@@ -39,71 +36,9 @@ public class AuthServiceImpl implements AuthService {
     @Autowired
     private InviteTokenRepository inviteTokenRepository;
 
-    // ---------------- REGISTER SOCIETY (+ Admin) ----------------
-    @Override
-    public String registerSociety(RegisterSocietyRequest request) {
-
-        if (societyRepository.findByRegistrationNumber(request.getRegistrationNumber()).isPresent()) {
-            throw new RuntimeException("Society already registered with this registration number");
-        }
-
-        if (userRepository.findByPhone(request.getPhone()).isPresent()) {
-            throw new RuntimeException("Phone number already registered");
-        }
-
-        if (userRepository.findByEmail(request.getEmail()).isPresent()) {
-            throw new RuntimeException("Email is already registered");
-        }
-
-        if (request.getSocietyName() == null || request.getSocietyName().trim().isEmpty()) {
-            throw new RuntimeException("Society name is required");
-        }
-        String normalizedSocietyName = request.getSocietyName().trim();
-
-        if (!societyRepository.findByNameIgnoreCase(normalizedSocietyName).isEmpty()) {
-            throw new RuntimeException("Society already registered with this name");
-        }
-
-        Society society = new Society();
-        society.setName(normalizedSocietyName);
-        society.setAddress(request.getAddress());
-        society.setRegistrationNumber(request.getRegistrationNumber());
-        society.setEmail(request.getEmail());
-        society.setFlatNumber(request.getFlatNumber());
-        societyRepository.save(society);
-
-        User admin = new User();
-        admin.setName(request.getAdminName());
-        admin.setPhone(request.getPhone());
-        admin.setEmail(request.getEmail());
-        admin.setFlatNumber(request.getFlatNumber());
-        admin.setPasswordHash(passwordEncoder.encode(request.getPassword()));
-        admin.setRole("admin");
-        admin.setSociety(society);
-        userRepository.save(admin);
-
-        return "Society and admin registered successfully";
-    }
-
     // ---------------- REGISTER RESIDENT ----------------
     @Override
     public String registerResident(RegisterResidentRequest request) {
-
-        if (request.getSocietyName() == null || request.getSocietyName().trim().isEmpty()) {
-            throw new RuntimeException("Society name is required");
-        }
-        List<Society> matches = societyRepository.findByNameIgnoreCase(request.getSocietyName().trim());
-        if (matches.isEmpty()) {
-            throw new RuntimeException("Society not found");
-        }
-        if (matches.size() > 1) {
-            // Duplicate society rows with the same name exist in the DB (a data
-            // issue, not a user error) — don't silently guess which one is
-            // correct, that's exactly how residents end up attached to the
-            // wrong society. Fail loudly and clearly instead.
-            throw new RuntimeException("Multiple societies are registered with this name. Please contact support to resolve this before joining.");
-        }
-        Society society = matches.get(0);
 
         if (userRepository.findByPhone(request.getPhoneNumber()).isPresent()) {
             throw new RuntimeException("Phone number already registered");
@@ -120,7 +55,6 @@ public class AuthServiceImpl implements AuthService {
         resident.setPasswordHash(passwordEncoder.encode(request.getPassword()));
         resident.setRole("resident");
         resident.setFlatNumber(request.getFlatNumber());
-        resident.setSociety(society);
 
         userRepository.save(resident);
 
@@ -157,15 +91,11 @@ public class AuthServiceImpl implements AuthService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        Society society = user.getSociety();
-
-        // Members list (MemberController) jaisa hi logic: society ka founder
-        // (society.email == user.email, set at registration time) "Admin"
-        // dikhta hai, baaki jinka DB role "admin" hai (promoted members)
-        // "Sub-Admin" dikhte hain, aur baaki sab "Resident".
+        // Same logic as MemberController: the founder shows as "Admin", other users
+        // whose DB role is "admin" (promoted members) show as "Sub-Admin", and
+        // everyone else is a "Resident".
         String displayRole;
-        if (society != null && society.getEmail() != null
-                && society.getEmail().equalsIgnoreCase(user.getEmail())) {
+        if (user.isFounder()) {
             displayRole = "Admin";
         } else if ("admin".equalsIgnoreCase(user.getRole())) {
             displayRole = "Sub-Admin";
@@ -179,8 +109,8 @@ public class AuthServiceImpl implements AuthService {
                 user.getPhone(),
                 displayRole,
                 user.getFlatNumber(),
-                society != null ? society.getName() : null,
-                society != null ? society.getAddress() : null,
+                societyName,
+                user.getAddress(),
                 user.getAvatar()
         );
     }
@@ -218,16 +148,13 @@ public class AuthServiceImpl implements AuthService {
             user.setAvatar(request.getAvatar().trim());
         }
 
-        userRepository.save(user);
-
-        Society society = user.getSociety();
-
-        // Address society-level hai, isliye sirf admin hi society address update kar sakta he
-        if (society != null && "admin".equalsIgnoreCase(user.getRole())
+        // Society address is only editable by the founder admin.
+        if (user.isFounder()
                 && request.getAddress() != null && !request.getAddress().trim().isEmpty()) {
-            society.setAddress(request.getAddress().trim());
-            societyRepository.save(society);
+            user.setAddress(request.getAddress().trim());
         }
+
+        userRepository.save(user);
 
         return new ProfileResponse(
                 user.getName(),
@@ -235,15 +162,15 @@ public class AuthServiceImpl implements AuthService {
                 user.getPhone(),
                 user.getRole(),
                 user.getFlatNumber(),
-                society != null ? society.getName() : null,
-                society != null ? society.getAddress() : null,
+                societyName,
+                user.getAddress(),
                 user.getAvatar()
         );
     }
 
     // ---------------- INVITE LINK: VALIDATE TOKEN ----------------
-    // Signup page ye call karti hai jab URL me ?token=xxx ho, taaki society
-    // ka naam pehle se lock karke dikha sake aur pata chale link abhi valid hai ya nahi.
+    // Signup page calls this when the URL has ?token=xxx, to show the society name
+    // and whether the link is still valid.
     @Override
     public InviteInfoResponse getInviteInfo(String inviteToken) {
         if (inviteToken == null || inviteToken.trim().isEmpty()) {
@@ -259,7 +186,7 @@ public class AuthServiceImpl implements AuthService {
         }
 
         String displayRole = "admin".equalsIgnoreCase(invite.getRole()) ? "Sub-Admin" : "Resident";
-        return InviteInfoResponse.valid(invite.getSociety().getName(), displayRole);
+        return InviteInfoResponse.valid(societyName, displayRole);
     }
 
     // ---------------- INVITE LINK: COMPLETE SIGNUP ----------------
@@ -297,7 +224,6 @@ public class AuthServiceImpl implements AuthService {
         member.setPasswordHash(passwordEncoder.encode(request.getPassword()));
         member.setRole(invite.getRole()); // "resident" or "admin", fixed at link-creation time
         member.setFlatNumber(request.getFlatNumber().trim());
-        member.setSociety(invite.getSociety());
 
         userRepository.save(member);
 

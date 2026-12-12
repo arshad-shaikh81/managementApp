@@ -38,9 +38,15 @@ public class User {
     @Column(name = "avatar", columnDefinition = "TEXT")
     private String avatar;
 
-    @ManyToOne
-    @JoinColumn(name = "society_id")
-    private Society society;
+    // True only for the society's original admin (the "founder"). Replaces the old
+    // society.email == user.email check now that there is a single society.
+    // Boolean wrapper (nullable) so Hibernate can add the column to existing rows.
+    @Column(name = "founder")
+    private Boolean founder;
+
+    // Society address — only the founder admin edits/sees this (Admin Profile page).
+    @Column(name = "address")
+    private String address;
 
     // Date the member joined the society — shown as "Joined date" column on
     // the Admin Members page. Defaults to "today" at creation time (see
@@ -81,9 +87,11 @@ public class User {
     public String getAvatar() { return avatar; }
     public void setAvatar(String avatar) { this.avatar = avatar; }
 
-    public Society getSociety() { return society; }
-    public void setSociety(Society society) { this.society = society; }
+    public boolean isFounder() { return Boolean.TRUE.equals(founder); }
+    public void setFounder(boolean founder) { this.founder = founder; }
 
+    public String getAddress() { return address; }
+    public void setAddress(String address) { this.address = address; }
 
     public LocalDate getJoinedAt() { return joinedAt; }
     public void setJoinedAt(LocalDate joinedAt) { this.joinedAt = joinedAt; }

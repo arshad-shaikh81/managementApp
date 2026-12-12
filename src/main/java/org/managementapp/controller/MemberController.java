@@ -5,7 +5,6 @@ import org.managementapp.dto.InviteLinkResponse;
 import org.managementapp.dto.MemberRequest;
 import org.managementapp.dto.MemberResponse;
 import org.managementapp.entity.InviteToken;
-import org.managementapp.entity.Society;
 import org.managementapp.entity.User;
 import org.managementapp.repository.InviteTokenRepository;
 import org.managementapp.repository.UserRepository;
@@ -71,10 +70,6 @@ public class MemberController {
             throw new SecurityException("Only admins can manage members");
         }
 
-        if (user.getSociety() == null) {
-            throw new SecurityException("Admin is not linked to any society");
-        }
-
         return user;
     }
 
@@ -97,10 +92,6 @@ public class MemberController {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new SecurityException("User not found"));
 
-        if (user.getSociety() == null) {
-            throw new SecurityException("You are not linked to any society");
-        }
-
         return user;
     }
 
@@ -112,20 +103,11 @@ public class MemberController {
         return "admin".equalsIgnoreCase(role) || "sub-admin".equalsIgnoreCase(role);
     }
 
-    // Society ka founder wahi user hai jiska email, society.email se match
-    // karta hai (registration ke time set hota hai — AuthServiceImpl.registerSociety).
-    private boolean isFounder(User user, Society society) {
-        return society.getEmail() != null && society.getEmail().equalsIgnoreCase(user.getEmail());
-    }
-
     private MemberResponse toResponse(User u) {
-        // Society ka founder (original admin) us user se pehchana jata hai jiska
-        // email, society.email se match karta hai (set at registration time —
-        // see AuthServiceImpl.registerSociety). Isse founder hamesha "Admin"
-        // dikhega, chahe uski row members list me kahin bhi ho. Baaki jinka DB
-        // role "admin" hai (promoted members) wo "Sub-Admin" dikhte hain.
+        // The founder (original admin) always shows as "Admin". Other users whose
+        // DB role is "admin" (promoted members) show as "Sub-Admin".
         String displayRole;
-        if (u.getSociety() != null && isFounder(u, u.getSociety())) {
+        if (u.isFounder()) {
             displayRole = "Admin";
         } else if ("admin".equalsIgnoreCase(u.getRole())) {
             displayRole = "Sub-Admin";
@@ -151,10 +133,9 @@ public class MemberController {
     @GetMapping
     public ResponseEntity<?> getMembers(@RequestHeader("Authorization") String authHeader) {
         try {
-            User me = resolveLoggedInUser(authHeader);
-            Society society = me.getSociety();
+            resolveLoggedInUser(authHeader);
 
-            List<MemberResponse> members = userRepository.findBySociety_Id(society.getId())
+            List<MemberResponse> members = userRepository.findAll()
                     .stream()
                     .map(this::toResponse)
                     .collect(Collectors.toList());
@@ -174,14 +155,13 @@ public class MemberController {
                                               @RequestBody CreateInviteRequest request) {
         try {
             User admin = resolveLoggedInAdmin(authHeader);
-            Society society = admin.getSociety();
 
             boolean wantsSubAdmin = isAdminRole(request.getRole());
 
             if (wantsSubAdmin) {
-                long currentAdmins = userRepository.findBySociety_Id(society.getId())
+                long currentAdmins = userRepository.findAll()
                         .stream()
-                        .filter(u -> "admin".equalsIgnoreCase(u.getRole()) && !isFounder(u, society))
+                        .filter(u -> "admin".equalsIgnoreCase(u.getRole()) && !u.isFounder())
                         .count();
                 if (currentAdmins >= 3) {
                     return ResponseEntity.badRequest().body("Only 3 sub-admins are allowed.");
@@ -190,7 +170,6 @@ public class MemberController {
 
             InviteToken invite = new InviteToken();
             invite.setToken(UUID.randomUUID().toString().replace("-", ""));
-            invite.setSociety(society);
             invite.setRole(wantsSubAdmin ? "admin" : "resident");
             invite.setCreatedByEmail(admin.getEmail());
             inviteTokenRepository.save(invite);
@@ -208,8 +187,7 @@ public class MemberController {
     public ResponseEntity<?> addMember(@RequestHeader("Authorization") String authHeader,
                                        @RequestBody MemberRequest request) {
         try {
-            User admin = resolveLoggedInAdmin(authHeader);
-            Society society = admin.getSociety();
+            resolveLoggedInAdmin(authHeader);
 
             if (request.getName() == null || request.getName().trim().isEmpty()) {
                 return ResponseEntity.badRequest().body("Name is required");
@@ -234,7 +212,6 @@ public class MemberController {
             member.setPhone(phone);
             member.setFlatNumber(request.getFlatNumber().trim());
             member.setRole(isAdminRole(request.getRole()) ? "admin" : "resident");
-            member.setSociety(society);
             member.setJoinedAt(LocalDate.now());
 
             // Add Member modal me abhi password field nahi hai, isliye ek default
@@ -262,20 +239,15 @@ public class MemberController {
                                           @RequestBody MemberRequest request) {
         try {
             User admin = resolveLoggedInAdmin(authHeader);
-            Society society = admin.getSociety();
 
             User member = userRepository.findById(id)
                     .orElseThrow(() -> new RuntimeException("Member not found"));
 
-            if (member.getSociety() == null || !member.getSociety().getId().equals(society.getId())) {
-                return ResponseEntity.status(404).body("Member not found in your society");
+            if (member.isFounder()) {
+                return ResponseEntity.status(403).body("The founder admin's own account cannot be edited here");
             }
 
-            if (isFounder(member, society)) {
-                return ResponseEntity.status(403).body("The society admin's own account cannot be edited here");
-            }
-
-            if ("admin".equalsIgnoreCase(member.getRole()) && !isFounder(admin, society)) {
+            if ("admin".equalsIgnoreCase(member.getRole()) && !admin.isFounder()) {
                 return ResponseEntity.status(403).body("Only the society admin can manage sub-admins");
             }
 
@@ -324,20 +296,15 @@ public class MemberController {
                                           @PathVariable Long id) {
         try {
             User admin = resolveLoggedInAdmin(authHeader);
-            Society society = admin.getSociety();
 
             User member = userRepository.findById(id)
                     .orElseThrow(() -> new RuntimeException("Member not found"));
 
-            if (member.getSociety() == null || !member.getSociety().getId().equals(society.getId())) {
-                return ResponseEntity.status(404).body("Member not found in your society");
+            if (member.isFounder()) {
+                return ResponseEntity.status(403).body("The founder admin's own account cannot be removed");
             }
 
-            if (isFounder(member, society)) {
-                return ResponseEntity.status(403).body("The society admin's own account cannot be removed");
-            }
-
-            if ("admin".equalsIgnoreCase(member.getRole()) && !isFounder(admin, society)) {
+            if ("admin".equalsIgnoreCase(member.getRole()) && !admin.isFounder()) {
                 return ResponseEntity.status(403).body("Only the society admin can remove sub-admins");
             }
 
