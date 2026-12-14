@@ -309,7 +309,6 @@ img, svg { max-width: 100%; }
     font-weight: 700;
     font-size: 13px;
     flex-shrink: 0;
-    /* FIX: profile photo ab hamesha perfect circle (Admin, Sub-Admin, sab ke liye) */
     overflow: hidden;
 }
 .avatar img {
@@ -320,7 +319,6 @@ img, svg { max-width: 100%; }
     display: block;
 }
 
-/* Purani class compatible rakhi hai (JS abhi bhi lagati hai), ab har role ke liye same look */
 .avatar.avatar-subadmin {
     overflow: hidden;
 }
@@ -370,8 +368,8 @@ img, svg { max-width: 100%; }
     margin-bottom: 22px;
     flex-wrap: wrap;
 }
-.members-title { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; margin-left: 5px;}
-.members-subtitle { font-size: 14px; color: var(--text-soft); margin-top: 4px; margin-left: 5px;}
+.members-title { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; margin-left: 5px; }
+.members-subtitle { font-size: 14px; color: var(--text-soft); margin-top: 4px; margin-left: 5px; }
 
 .btn-add-member {
     display: flex;
@@ -855,54 +853,91 @@ img, svg { max-width: 100%; }
     outline: none !important;
 }
 
+/* Layout: Resident slider UPAR (center), Cancel + Generate Link NEECHE (aligned) — ALL VERSIONS */
 .modal-footer-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    row-gap: 16px;
+    column-gap: 12px;
     align-items: center;
-    margin-top: 10px;
+    justify-items: stretch;
+    margin-top: 12px;
+    margin-right: 0;
     width: 100%;
-    gap: 12px;
-    margin-right: 10px;
 }
 
-.action-buttons-wrap {
-    display: flex;
-    gap: 10px;
-    flex-shrink: 0;
-    flex-wrap: wrap;
+.modal-footer-actions .mode-toggle-wrap {
+    display: none;
+}
+
+.modal-footer-actions .action-buttons-wrap {
+    display: contents;
+}
+
+.modal-footer-actions .mode-slider {
+    grid-column: 1 / -1;
+    justify-self: center;
+    order: -1;
+    margin: 0;
+    width: 150px;
+    height: 36px;
+}
+
+.modal-footer-actions .mode-slider::after {
+    width: 84px;
     height: 30px;
-    width: 420px;
+    font-size: 12px;
+    letter-spacing: 0;
+}
+
+.modal-footer-actions .mode-slider:checked::after {
+    transform: translateX(60px); /* 150 - 6 - 84 = 60 */
+}
+
+.modal-footer-actions .btn-cancel-modal {
+    order: 1;
+}
+
+.modal-footer-actions .btn-submit-modal {
+    order: 2;
+}
+
+.modal-footer-actions .btn-cancel-modal,
+.modal-footer-actions .btn-submit-modal {
+    width: 100%;
+    height: 38px;
+    padding: 0 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+    font-family: inherit;
+    line-height: 1;
+    white-space: nowrap;
+    border-radius: 10px;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    cursor: pointer;
 }
 
 .btn-cancel-modal {
     background: #ffffff;
     border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    padding: 7px 14px;
-    font-size: 13px;
-    font-weight: 600;
     color: #334155;
-    cursor: pointer;
     transition: background .12s ease;
-    white-space: nowrap;
 }
 .btn-cancel-modal:hover { background: #f1f5f9; }
 
 .btn-submit-modal {
     background: #2563eb;
     border: none;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 600;
     color: #ffffff;
-    cursor: pointer;
     box-shadow: 0 1px 2px rgba(37,99,235,.2);
     transition: background .12s ease;
-    white-space: nowrap;
-    width: 105px;
 }
 .btn-submit-modal:hover { background: #1d4ed8; }
+.modal-footer-actions .btn-submit-modal::after { content: none; }
 
 /* ================= VIEW MEMBER MODAL ================= */
 .view-modal {
@@ -1487,22 +1522,30 @@ img, svg { max-width: 100%; }
     .input-prefix { font-size: 13px; padding: 8px 4px 8px 10px; }
 
     .modal-footer-actions {
-        gap: 8px;
+        row-gap: 14px;
+        column-gap: 10px;
+        margin-top: 14px;
     }
-    .mode-slider { width: 112px; height: 27px; }
-    .mode-slider::after { width: 62px; height: 21px; font-size: 9px; letter-spacing: 0; }
-    .mode-slider:checked::after { transform: translateX(44px); }
-    .btn-cancel-modal{
-        padding: 6px 10px;
+    .modal-footer-actions .mode-slider {
+        width: 144px;
+        height: 34px;
+    }
+    .modal-footer-actions .mode-slider::after {
+        width: 80px;
+        height: 28px;
         font-size: 11.5px;
     }
-    .btn-submit-modal{
-        margin-top: 4px;
-        width: 77px;
-        font-size: 10px;
-        height: 25px;
+    .modal-footer-actions .mode-slider:checked::after {
+        transform: translateX(58px); /* 144 - 6 - 80 = 58 */
     }
-        /* ---- EDIT MEMBER MODAL FIX ---- */
+    .modal-footer-actions .btn-cancel-modal,
+    .modal-footer-actions .btn-submit-modal {
+        height: 36px;
+        padding: 0 12px;
+        font-size: 12.5px;
+    }
+
+    /* ---- EDIT MEMBER MODAL FIX ---- */
     .edit-modal { padding: 20px 16px; max-width: 94vw; }
     .edit-modal-title { font-size: 18px; }
     .edit-modal-subtitle { font-size: 12.5px; }
@@ -1522,8 +1565,8 @@ img, svg { max-width: 100%; }
     .btn-delete-cancel, .btn-delete-confirm { width: 100%; text-align: center; }
 }
 
-/* ~350px phones (very old/small Android, Galaxy Fold cover screen) */
-@media (max-width: 380px){
+/* ~380px phones (very old/small Android, Galaxy Fold cover screen) */
+@media (max-width: 380px) {
     .main { padding: 0 8px 28px 8px; }
     .topbar { margin: 0 -8px 16px -8px; width: calc(100% + 16px); padding: 8px; gap: 8px; }
     .hamburger { width: 34px; height: 34px; }
@@ -1534,7 +1577,7 @@ img, svg { max-width: 100%; }
     .members-subtitle { font-size: 11.5px; }
 
     .members-toolbar { padding: 10px; }
-    .members-search { padding: 8px 12px; border-radius: 12px;}
+    .members-search { padding: 8px 12px; border-radius: 12px; }
     .members-search input { font-size: 11.5px; }
 
     .members-table thead th, .members-table tbody td { padding: 8px 8px; }
@@ -1595,48 +1638,92 @@ img, svg { max-width: 100%; }
     }
     .modal-close-btn { top: 12px; right: 12px; width: 26px; height: 26px; }
 
-    /* ---- ADD MEMBER MODAL FIX ---- */
+    /* ================= ADD MEMBER MODAL ================= */
     .add-modal {
-        max-width: 95vw;
-        padding: 14px 12px;
-        border-radius: 14px;
+        width: 100%;
+        max-width: 90vw;
+        min-height: auto;
+        padding: 16px 14px;
+        border-radius: 16px;
         max-height: 90vh;
+        display: flex;
+        flex-direction: column;
     }
     .modal-top-bar { margin-bottom: 12px; }
     .modal-title { font-size: 16px; }
     .modal-subtitle { font-size: 11px; }
-    .modal-close-icon { width: 24px; height: 24px; }
+    .modal-close-icon { width: 22px; height: 22px; }
 
-    .modal-form { gap: 10px; }
-    .form-row { grid-template-columns: 1fr; gap: 10px; }
+    .modal-form {
+        gap: 12px;
+        flex: 1;
+    }
+    .form-row { grid-template-columns: 1fr; gap: 8px; }
     .form-group { gap: 4px; }
-    .form-group label { font-size: 12px; }
-    .form-group input { font-size: 12.5px; padding: 8px 9px; }
-    .input-prefix { font-size: 12.5px; padding: 8px 4px 8px 9px; }
+    .form-group label { font-size: 11.5px; }
+    .form-group input { font-size: 12px; padding: 7px 8px; }
+    .input-prefix { font-size: 12px; padding: 7px 4px 7px 8px; }
 
+    /* Layout: Resident slider UPAR (center), Cancel + Generate Link NEECHE (aligned) */
     .modal-footer-actions {
-        gap: 6px;
-        margin-top: 6px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        row-gap: 14px;
+        column-gap: 10px;
+        align-items: center;
+        justify-items: stretch;
+        margin-top: 14px;
+        margin-right: 0;
+        width: 100%;
     }
-    .action-buttons-wrap {width: 330px;}
-    .mode-slider { width: 98px; height: 25px; }
-    .mode-slider::after { width: 54px; height: 19px; font-size: 8px; letter-spacing: 0; }
-    .mode-slider:checked::after { transform: translateX(38px); }
-    .btn-cancel-modal{
-        padding: 5px 10px;
-        font-size: 10.5px;
+    .modal-footer-actions .mode-toggle-wrap { display: none; }
+
+    .modal-footer-actions .action-buttons-wrap {
+        display: contents;
     }
-    .btn-submit-modal::after {
-        content: "Link";
-        font-size: 10px;
+
+    .modal-footer-actions .mode-slider {
+        grid-column: 1 / -1;
+        justify-self: center;
+        order: -1;
+        margin: 0;
+        width: 140px;
+        height: 34px;
+    }
+    .modal-footer-actions .mode-slider::after {
+        width: 78px;
+        height: 28px;
+        font-size: 11.5px;
+        letter-spacing: 0;
+    }
+    .modal-footer-actions .mode-slider:checked::after {
+        transform: translateX(56px);  /* 140 - 6 - 78 = 56 */
+    }
+
+    .modal-footer-actions .btn-cancel-modal {
+        order: 1;
+    }
+    .modal-footer-actions .btn-submit-modal {
+        order: 2;
+    }
+
+    .modal-footer-actions .btn-cancel-modal,
+    .modal-footer-actions .btn-submit-modal {
+        width: 100%;
+        height: 36px;
+        padding: 0 10px;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1;
+        white-space: nowrap;
         border-radius: 10px;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
     }
-    .btn-submit-modal{
-        width: 60px;
-        font-size: 0px;
-        border-radius: 15px;
-        height: 30px;
-    }
+    .modal-footer-actions .btn-submit-modal::after { content: none; }
 
     /* ---- EDIT MEMBER MODAL FIX ---- */
     .edit-modal { padding: 16px 12px; max-width: 95vw; }
@@ -1645,8 +1732,8 @@ img, svg { max-width: 100%; }
     .edit-modal-actions {
         gap: 6px;
     }
-    .edit-modal-actions .action-buttons-wrap { gap: 6px;}
-    .edit-modal-actions .mode-slider { width: 98px; height: 25px; }
+    .edit-modal-actions .action-buttons-wrap { gap: 6px; width: auto; }
+    .edit-modal-actions .mode-slider { width: 98px; height: 25px; margin-right: 0; }
     .edit-modal-actions .mode-slider::after { width: 54px; height: 19px; font-size: 8px; letter-spacing: 0; }
     .edit-modal-actions .mode-slider:checked::after { transform: translateX(38px); }
     .edit-modal-actions .btn-cancel,
