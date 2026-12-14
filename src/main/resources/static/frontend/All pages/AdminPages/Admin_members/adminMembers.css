@@ -693,6 +693,7 @@ img, svg { max-width: 100%; }
     transition: background 0.3s ease;
     margin: 0;
     flex-shrink: 0;
+    margin-right: 70px;
 }
 
 .mode-slider::after {
@@ -862,6 +863,7 @@ img, svg { max-width: 100%; }
     margin-top: 10px;
     width: 100%;
     gap: 12px;
+    margin-right: 10px;
 }
 
 .action-buttons-wrap {
@@ -870,6 +872,7 @@ img, svg { max-width: 100%; }
     flex-shrink: 0;
     flex-wrap: wrap;
     height: 30px;
+    width: 420px;
 }
 
 .btn-cancel-modal {
@@ -890,14 +893,14 @@ img, svg { max-width: 100%; }
     background: #2563eb;
     border: none;
     border-radius: 8px;
-    padding: 7px 16px;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
     color: #ffffff;
     cursor: pointer;
     box-shadow: 0 1px 2px rgba(37,99,235,.2);
     transition: background .12s ease;
     white-space: nowrap;
+    width: 105px;
 }
 .btn-submit-modal:hover { background: #1d4ed8; }
 
@@ -1489,12 +1492,17 @@ img, svg { max-width: 100%; }
     .mode-slider { width: 112px; height: 27px; }
     .mode-slider::after { width: 62px; height: 21px; font-size: 9px; letter-spacing: 0; }
     .mode-slider:checked::after { transform: translateX(44px); }
-    .btn-cancel-modal, .btn-submit-modal {
+    .btn-cancel-modal{
         padding: 6px 10px;
         font-size: 11.5px;
     }
-
-    /* ---- EDIT MEMBER MODAL FIX ---- */
+    .btn-submit-modal{
+        margin-top: 4px;
+        width: 77px;
+        font-size: 10px;
+        height: 25px;
+    }
+        /* ---- EDIT MEMBER MODAL FIX ---- */
     .edit-modal { padding: 20px 16px; max-width: 94vw; }
     .edit-modal-title { font-size: 18px; }
     .edit-modal-subtitle { font-size: 12.5px; }
@@ -1515,7 +1523,7 @@ img, svg { max-width: 100%; }
 }
 
 /* ~350px phones (very old/small Android, Galaxy Fold cover screen) */
-@media (max-width: 360px){
+@media (max-width: 380px){
     .main { padding: 0 8px 28px 8px; }
     .topbar { margin: 0 -8px 16px -8px; width: calc(100% + 16px); padding: 8px; gap: 8px; }
     .hamburger { width: 34px; height: 34px; }
@@ -1610,13 +1618,24 @@ img, svg { max-width: 100%; }
         gap: 6px;
         margin-top: 6px;
     }
-    .action-buttons-wrap { gap: 6px; }
+    .action-buttons-wrap {width: 330px;}
     .mode-slider { width: 98px; height: 25px; }
     .mode-slider::after { width: 54px; height: 19px; font-size: 8px; letter-spacing: 0; }
     .mode-slider:checked::after { transform: translateX(38px); }
-    .btn-cancel-modal, .btn-submit-modal {
-        padding: 5px 8px;
+    .btn-cancel-modal{
+        padding: 5px 10px;
         font-size: 10.5px;
+    }
+    .btn-submit-modal::after {
+        content: "Link";
+        font-size: 10px;
+        border-radius: 10px;
+    }
+    .btn-submit-modal{
+        width: 60px;
+        font-size: 0px;
+        border-radius: 15px;
+        height: 30px;
     }
 
     /* ---- EDIT MEMBER MODAL FIX ---- */
@@ -1626,7 +1645,7 @@ img, svg { max-width: 100%; }
     .edit-modal-actions {
         gap: 6px;
     }
-    .edit-modal-actions .action-buttons-wrap { gap: 6px; }
+    .edit-modal-actions .action-buttons-wrap { gap: 6px;}
     .edit-modal-actions .mode-slider { width: 98px; height: 25px; }
     .edit-modal-actions .mode-slider::after { width: 54px; height: 19px; font-size: 8px; letter-spacing: 0; }
     .edit-modal-actions .mode-slider:checked::after { transform: translateX(38px); }
