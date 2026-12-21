@@ -1,7 +1,7 @@
 {
   "name": "Asalib Park Resident Portal",
   "short_name": "Asalib Park",
-  "start_url": "/frontend/All%20pages/index.html",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
