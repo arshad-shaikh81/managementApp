@@ -17,7 +17,7 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");
         "flex-direction:column;align-items:center;justify-content:center";
 
     const logo = splash.querySelector("img");
-    logo.style.cssText = "width:128px;height:128px;border-radius:28px";
+    logo.style.cssText = "width:68vw;max-width:320px;aspect-ratio:1;border-radius:18%";
 
     const name = splash.querySelector("p");
     name.style.cssText = "margin:20px 0 0;text-align:center;color:#0f1b33;" +
@@ -29,10 +29,12 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");
 
     document.body.appendChild(splash);
 
+    // Android splash wale size se shuru hokar logo chhota hota hai
     logo.animate(
-        [{ transform: "scale(.4)", opacity: 0 }, { transform: "scale(1.1)", opacity: 1 }, { transform: "scale(1)" }],
-        { duration: 700, easing: "ease-out", fill: "both" }
+        [{ transform: "scale(1)" }, { transform: "scale(.5)" }],
+        { duration: 700, easing: "ease-in-out", fill: "both" }
     );
+    name.style.marginTop = "-40px";
     name.animate(
         [{ transform: "translateY(20px)", opacity: 0 }, { transform: "translateY(0)", opacity: 1 }],
         { duration: 500, delay: 400, fill: "both" }
