@@ -1,1 +1,42 @@
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");
+
+// Opening animation: sirf installed app me, har baar app khulne par ek hi baar
+(function () {
+    const installed = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+    if (!installed || sessionStorage.getItem("splashShown") || location.pathname === "/") return;
+    sessionStorage.setItem("splashShown", "1");
+
+    const font = document.createElement("link");
+    font.rel = "stylesheet";
+    font.href = "https://fonts.googleapis.com/css2?family=Poppins:wght@500;700&display=swap";
+    document.head.appendChild(font);
+
+    const splash = document.createElement("div");
+    splash.innerHTML = '<img src="/icon-512.png" alt=""><p>Asalib <span>Park</span><small>RESIDENT PORTAL</small></p>';
+    splash.style.cssText = "position:fixed;inset:0;z-index:99999;background:#fff;display:flex;" +
+        "flex-direction:column;align-items:center;justify-content:center";
+
+    const logo = splash.querySelector("img");
+    logo.style.cssText = "width:128px;height:128px;border-radius:28px";
+
+    const name = splash.querySelector("p");
+    name.style.cssText = "margin:20px 0 0;text-align:center;color:#0f1b33;" +
+        "font:700 30px Poppins,'Segoe UI',system-ui,sans-serif;letter-spacing:-0.5px";
+    name.querySelector("span").style.cssText = "background:linear-gradient(100deg,#2563eb,#0ea5e9);" +
+        "-webkit-background-clip:text;background-clip:text;color:transparent";
+    name.querySelector("small").style.cssText = "display:block;margin-top:4px;color:#64748b;" +
+        "font-size:11px;font-weight:500;letter-spacing:3px";
+
+    document.body.appendChild(splash);
+
+    logo.animate(
+        [{ transform: "scale(.4)", opacity: 0 }, { transform: "scale(1.1)", opacity: 1 }, { transform: "scale(1)" }],
+        { duration: 700, easing: "ease-out", fill: "both" }
+    );
+    name.animate(
+        [{ transform: "translateY(20px)", opacity: 0 }, { transform: "translateY(0)", opacity: 1 }],
+        { duration: 500, delay: 400, fill: "both" }
+    );
+    splash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, delay: 1400, fill: "forwards" })
+        .onfinish = () => splash.remove();
+})();
