@@ -42,3 +42,5 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");
     splash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, delay: 1400, fill: "forwards" })
         .onfinish = () => splash.remove();
 })();
+
+;if (localStorage.getItem('token')) localStorage.setItem('hasLoggedIn', '1');

@@ -67,3 +67,7 @@ toggle.addEventListener('click', () => {
     links.style.gap = '16px';
     links.style.boxShadow = '0 12px 28px -12px rgba(15,27,51,0.25)';
 });
+
+if (localStorage.getItem('hasLoggedIn')) {
+    location.replace('../Login_page/loginPage.html');
+}

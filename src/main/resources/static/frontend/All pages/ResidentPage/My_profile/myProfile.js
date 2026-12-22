@@ -49,8 +49,9 @@ function loadRealProfile() {
 
             if (!response.ok) {
                 // Token invalid/expired -> session khatam, dobara login karo
+                const seen = localStorage.getItem('hasLoggedIn');
                 localStorage.clear();
-                window.location.href = "../../RagistrationPages/Login_page/loginPage.html";
+                if (seen) localStorage.setItem('hasLoggedIn', seen);                window.location.href = "../../RagistrationPages/Login_page/loginPage.html";
                 return;
             }
 
