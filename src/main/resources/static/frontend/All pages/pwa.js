@@ -3,8 +3,8 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");
 // Opening animation: sirf installed app me, har baar app khulne par ek hi baar
 (function () {
     const installed = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
-    if (!installed || localStorage.getItem("splashShown") || location.pathname === "/") return;
-    localStorage.setItem("splashShown", "1");
+    if (!installed || sessionStorage.getItem("splashShown") || location.pathname === "/") return;
+    sessionStorage.setItem("splashShown", "1");
 
     const font = document.createElement("link");
     font.rel = "stylesheet";
