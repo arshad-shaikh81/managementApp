@@ -295,7 +295,7 @@ function getFilteredMembers(){
     // Founder khud apni row members list mein nahi dekhta (khud ko edit/delete
     // nahi kar sakta), lekin sub-admin aur resident ko founder ki row dikhti
     // hai — bas woh hamesha list ke sabse upar pinned rehti hai.
-    const visible = membersData.filter(m => !(m.role === 'Admin' && isOwnRow(m)));
+    const visible = membersData;
 
     const term = currentSearch.trim().toLowerCase();
     const filtered = !term ? visible : visible.filter(m =>
@@ -414,8 +414,7 @@ function renderMembersTable(){
         tbody.innerHTML = filtered.map(renderMemberRow).join('');
     }
 
-    subtitleEl.textContent =
-        `${membersData.filter(m => !(m.role === 'Admin' && isOwnRow(m))).length} residents across all wings`;
+    subtitleEl.textContent = `${membersData.length} members across all wings`;
     countEl.textContent = `${filtered.length} members`;
 }
 
