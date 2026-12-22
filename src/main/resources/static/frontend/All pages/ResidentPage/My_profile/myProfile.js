@@ -32,7 +32,7 @@ window.showAvatarInitialsFallback = function (imgEl) {
 };
 
 function loadRealProfile() {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
 
     // No session -> back to login
     if (!token) {
@@ -49,7 +49,7 @@ function loadRealProfile() {
 
             if (!response.ok) {
                 // Token invalid/expired -> session khatam, dobara login karo
-                sessionStorage.clear();
+                localStorage.clear();
                 window.location.href = "../../RagistrationPages/Login_page/loginPage.html";
                 return;
             }
@@ -161,10 +161,10 @@ if (navEl) {
 // ---------- LOGOUT (SIDEBAR BUTTON) ----------
 // =====================================================
 function performLogout(){
-    sessionStorage.removeItem('token');
-    sessionStorage.removeItem('role');
-    sessionStorage.removeItem('name');
-    sessionStorage.removeItem('email');
+    localStorage.removeItem('token');
+    localStorage.removeItem('role');
+    localStorage.removeItem('name');
+    localStorage.removeItem('email');
     window.location.href = "../../RagistrationPages/Login_page/loginPage.html";
 }
 const logoutBtn = document.getElementById('logoutBtn');
@@ -414,7 +414,7 @@ if (profileForm) {
 
         if (!isPhoneValid || !isEmailValid) return;
 
-        const token = sessionStorage.getItem('token');
+        const token = localStorage.getItem('token');
         if (!token) {
             window.location.href = "../../RagistrationPages/Login_page/loginPage.html";
             return;
@@ -464,11 +464,11 @@ if (profileForm) {
                 syncProfileName(data.name || '');
                 syncProfileEmail(data.email || '');
 
-                // Dashboard's instant-paint cache reads from sessionStorage —
+                // Dashboard's instant-paint cache reads from localStorage —
                 // keep it in sync so it doesn't show the old name/email
                 // until the next fresh API fetch happens.
-                if (data.name) sessionStorage.setItem('name', data.name);
-                if (data.email) sessionStorage.setItem('email', data.email);
+                if (data.name) localStorage.setItem('name', data.name);
+                if (data.email) localStorage.setItem('email', data.email);
 
                 if (data.avatar) {
                     renderAvatarImage(data.avatar);

@@ -1,7 +1,7 @@
 // ---------- Populate logged-in resident's info ----------
 (function populateAdminInfo(){
-    const name = sessionStorage.getItem('name') || 'Admin';
-    const email = sessionStorage.getItem('email') || '';
+    const name = localStorage.getItem('name') || 'Admin';
+    const email = localStorage.getItem('email') || '';
 
     // Strip emojis/symbols first so a name like "Salmon bhai 💪" gives "SB",
     // not a broken emoji character.
@@ -37,11 +37,11 @@
     window.showAvatarInitialsFallback = function (imgEl) {
         const container = imgEl.parentElement;
         if (!container) return;
-        container.innerHTML = computeInitials(sessionStorage.getItem('name') || name);
+        container.innerHTML = computeInitials(localStorage.getItem('name') || name);
         container.style.padding = '';
     };
 
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (avatarEl && token) {
         fetch('https://managementapp-38ex.onrender.com/api/auth/me', {
             method: 'GET',
@@ -151,12 +151,12 @@ const API_BASE = 'https://managementapp-38ex.onrender.com';
 let membersData = [];
 
 function authHeaders() {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     return token ? { 'Authorization': 'Bearer ' + token } : {};
 }
 
 async function fetchMembersFromAPI() {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) {
         showResidentToast('Session expired. Please login again.');
         return;
@@ -230,7 +230,7 @@ function getRoleSortRank(role) {
 
 // Ye row khud logged-in resident ki apni hai kya (email match se)
 function isOwnRow(m){
-    const myEmail = (sessionStorage.getItem('email') || '').toLowerCase();
+    const myEmail = (localStorage.getItem('email') || '').toLowerCase();
     return !!myEmail && (m.email || '').toLowerCase() === myEmail;
 }
 

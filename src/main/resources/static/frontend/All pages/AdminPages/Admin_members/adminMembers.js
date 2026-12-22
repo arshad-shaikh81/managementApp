@@ -26,7 +26,7 @@ const API_BASE = 'https://managementapp-38ex.onrender.com';
 // loads means that cold-start delay happens while the admin is looking at
 // the table, not when they click "Generate Link" later.
 (function warmUpBackend(){
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) return;
     fetch(`${API_BASE}/api/members`, {
         method: 'GET',
@@ -36,8 +36,8 @@ const API_BASE = 'https://managementapp-38ex.onrender.com';
 
 // ---------- Populate logged-in admin's info ----------
 (function populateAdminInfo(){
-    const name = sessionStorage.getItem('name') || 'Admin';
-    const email = sessionStorage.getItem('email') || '';
+    const name = localStorage.getItem('name') || 'Admin';
+    const email = localStorage.getItem('email') || '';
 
     // Strip emojis/symbols first so a name like "Salmon bhai 💪" gives "SB",
     // not a broken emoji character.
@@ -73,11 +73,11 @@ const API_BASE = 'https://managementapp-38ex.onrender.com';
     window.showAvatarInitialsFallback = function (imgEl) {
         const container = imgEl.parentElement;
         if (!container) return;
-        container.innerHTML = computeInitials(sessionStorage.getItem('name') || name);
+        container.innerHTML = computeInitials(localStorage.getItem('name') || name);
         container.style.padding = '';
     };
 
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (avatarEl && token) {
         fetch(`${API_BASE}/api/auth/me`, {
             method: 'GET',
@@ -202,12 +202,12 @@ let currentUserRole = null; // 'Admin' | 'Sub-Admin' | 'Resident' — of the log
 let isLoading = true;
 
 function authHeaders() {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     return token ? { 'Authorization': 'Bearer ' + token } : {};
 }
 
 async function fetchMembersFromAPI() {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) {
         showToast('Session expired. Please login again.');
         return;
@@ -226,7 +226,7 @@ async function fetchMembersFromAPI() {
 
         // Apna row dhoondh ke apna display role yaad rakho — isse decide hoga
         // ke is user ko kis-kis row pe edit/delete dikhana hai.
-        const myEmail = (sessionStorage.getItem('email') || '').toLowerCase();
+        const myEmail = (localStorage.getItem('email') || '').toLowerCase();
         const me = membersData.find(m => (m.email || '').toLowerCase() === myEmail);
         currentUserRole = me ? me.role : null;
     } catch (err) {
@@ -329,7 +329,7 @@ function canManageRow(m){
 
 // Ye row khud logged-in user ki apni hai kya (email match se)
 function isOwnRow(m){
-    const myEmail = (sessionStorage.getItem('email') || '').toLowerCase();
+    const myEmail = (localStorage.getItem('email') || '').toLowerCase();
     return !!myEmail && (m.email || '').toLowerCase() === myEmail;
 }
 

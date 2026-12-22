@@ -53,10 +53,10 @@ document.getElementById('nav').addEventListener('click', function(e){
     closeSidebar();
 });
 function performLogout(){
-    sessionStorage.removeItem('token');
-    sessionStorage.removeItem('role');
-    sessionStorage.removeItem('name');
-    sessionStorage.removeItem('email');
+    localStorage.removeItem('token');
+    localStorage.removeItem('role');
+    localStorage.removeItem('name');
+    localStorage.removeItem('email');
     window.location.href = "../../RagistrationPages/Login_page/loginPage.html";
 }
 document.getElementById('logoutBtn').addEventListener('click', function(){
@@ -179,7 +179,7 @@ document.getElementById('statCollectionValue').textContent = '₹' + latestColle
 // allMembers.length sirf fallback hai jab tak real data aa nahi jaata,
 // taaki card khaali na dikhe).
 (async function loadRealMemberCount(){
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) return;
     try {
         const res = await fetch('https://managementapp-38ex.onrender.com/api/members', {
@@ -455,7 +455,7 @@ window.showAvatarInitialsFallback = function (imgEl) {
 
 async function loadResidentProfile() {
 
-    const token = sessionStorage.getItem("token");
+    const token = localStorage.getItem("token");
 
     if(!token){
         window.location.href="../../RagistrationPages/Login_page/loginPage.html";

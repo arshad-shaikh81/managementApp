@@ -20,11 +20,11 @@
 
     // ---------- Populate logged-in admin's info ----------
     (function populateAdminInfo(){
-        // Instant paint from sessionStorage (fast, no flash of "Loading...") —
+        // Instant paint from localStorage (fast, no flash of "Loading...") —
         // this gets overwritten below with fresh data from the backend, which
-        // is the source of truth (sessionStorage goes stale after profile edits).
-        const cachedName = sessionStorage.getItem('name') || 'Admin';
-        const cachedEmail = sessionStorage.getItem('email') || '';
+        // is the source of truth (localStorage goes stale after profile edits).
+        const cachedName = localStorage.getItem('name') || 'Admin';
+        const cachedEmail = localStorage.getItem('email') || '';
 
         const avatarEl = document.querySelector('#userBtn .avatar');
         const unameEl = document.querySelector('#userBtn .uname');
@@ -45,7 +45,7 @@
         // Fetch the real, up-to-date profile from the backend — this is what
         // actually drives the name/email/avatar shown, so edits made on the
         // Profile page show up here immediately instead of the stale login-time cache.
-        const token = sessionStorage.getItem('token');
+        const token = localStorage.getItem('token');
         if (token) {
             fetch('https://managementapp-38ex.onrender.com/api/auth/me', {
                 method: 'GET',
@@ -62,9 +62,9 @@
                     if (dropdownEmailEl && freshEmail) dropdownEmailEl.textContent = freshEmail;
                     if (uroleEl && data.role) uroleEl.textContent = data.role === 'Admin' ? 'Society Admin' : data.role;
 
-                    // Keep sessionStorage in sync too, so the cache isn't stale next load
-                    sessionStorage.setItem('name', freshName);
-                    if (freshEmail) sessionStorage.setItem('email', freshEmail);
+                    // Keep localStorage in sync too, so the cache isn't stale next load
+                    localStorage.setItem('name', freshName);
+                    if (freshEmail) localStorage.setItem('email', freshEmail);
 
                     currentAvatarName = freshName;
                     if (avatarEl) {
@@ -138,10 +138,10 @@
         closeSidebar();
     });
     function performLogout(){
-        sessionStorage.removeItem('token');
-        sessionStorage.removeItem('role');
-        sessionStorage.removeItem('name');
-        sessionStorage.removeItem('email');
+        localStorage.removeItem('token');
+        localStorage.removeItem('role');
+        localStorage.removeItem('name');
+        localStorage.removeItem('email');
         window.location.href = "../../RagistrationPages/Login_page/loginPage.html";
     }
     document.getElementById('logoutBtn').addEventListener('click', function(){
@@ -264,7 +264,7 @@
     // allMembers.length sirf fallback hai jab tak real data aa nahi jaata,
     // taaki card khaali na dikhe).
     (async function loadRealMemberCount(){
-        const token = sessionStorage.getItem('token');
+        const token = localStorage.getItem('token');
         if (!token) return;
         try {
             const res = await fetch('https://managementapp-38ex.onrender.com/api/members', {

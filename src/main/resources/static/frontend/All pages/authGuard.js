@@ -19,13 +19,13 @@
         // TODO: apna actual login page ka relative path yahan set karo
         const LOGIN_PAGE_PATH = '../../LoginPage/loginPage.html';
 
-        const token = sessionStorage.getItem('token');
+        const token = localStorage.getItem('token');
 
         function clearSessionAndRedirect() {
-            sessionStorage.removeItem('token');
-            sessionStorage.removeItem('role');
-            sessionStorage.removeItem('name');
-            sessionStorage.removeItem('email');
+            localStorage.removeItem('token');
+            localStorage.removeItem('role');
+            localStorage.removeItem('name');
+            localStorage.removeItem('email');
             window.location.href = LOGIN_PAGE_PATH;
         }
 
