@@ -431,7 +431,6 @@ document.getElementById('memberSearchInput').addEventListener('input', function(
 // generates a one-time invite link.
 const addMemberOverlay = document.getElementById('addMemberOverlay');
 const addMemberForm = document.getElementById('addMemberForm');
-const addRoleToggle = document.getElementById('addRoleToggle');
 const inviteLinkResultWrap = document.getElementById('inviteLinkResultWrap');
 const inviteLinkOutput = document.getElementById('inviteLinkOutput');
 const inviteLinkRoleNote = document.getElementById('inviteLinkRoleNote');
@@ -452,44 +451,12 @@ function setGenerateBtnLoading(isLoading){
     }
 }
 
-// Sub-admin toggle ke paas ek chhota inline note dikhata hai jab 3/3 cap
-// already reach ho chuki ho, aur toggle ko wapas Resident pe force kar deta
-// hai — isse "Only 3 sub-admins are allowed" wala surprise error kabhi nahi
-// aata, limit pehle hi UI mein saaf dikh jaati hai.
-function refreshRoleToggleLimit(){
-    const capReached = getAdminCount() >= 3;
-    let note = document.getElementById('subAdminCapNote');
-
-    if (capReached) {
-        addRoleToggle.checked = false; // force back to Resident
-        if (!note) {
-            note = document.createElement('div');
-            note.id = 'subAdminCapNote';
-            note.className = 'hint-msg sub-admin-cap-note';
-            note.textContent = 'Sub-Admin limit reached (3/3) — new links can only be for Resident.';
-
-            // Fallback: agar '.mode-toggle-wrap' na mile to toggle ke parent ke baad
-            // insert karo, taaki modal kabhi open hone se na ruke.
-            const wrap = addRoleToggle.closest('.mode-toggle-wrap')
-                || addRoleToggle.parentElement
-                || addRoleToggle;
-            wrap.insertAdjacentElement('afterend', note);
-        }
-        addRoleToggle.disabled = true;
-    } else {
-        if (note) note.remove();
-        addRoleToggle.disabled = false;
-    }
-}
-
 function openAddMemberModal(){
     addMemberForm.reset();
-    addRoleToggle.checked = false;
     inviteLinkResultWrap.style.display = 'none';
     inviteLinkOutput.value = '';
     generateLinkBtn.disabled = false;
     generateLinkBtn.textContent = GENERATE_LABEL_DEFAULT;
-    refreshRoleToggleLimit();
     addMemberOverlay.classList.add('show');
 }
 
@@ -508,13 +475,7 @@ addMemberOverlay.addEventListener('click', function(e){
 addMemberForm.addEventListener('submit', async function(e){
     e.preventDefault();
 
-    const isModeAdmin = addRoleToggle.checked;
-    if (isModeAdmin && getAdminCount() >= 3) {
-        showToast("Only 3 sub-admins are allowed.");
-        return;
-    }
-
-    const role = isModeAdmin ? 'Sub-Admin' : 'Resident';
+    const role = 'Resident';
 
     setGenerateBtnLoading(true);
 
@@ -769,8 +730,4 @@ editMemberForm.addEventListener('submit', async function(e){
 });
 
 // Initial load — fetch real members from the backend and render them
-loadMembers().then(() => {
-    // If the Add Member modal happens to already be open (unlikely on
-    // initial load, but harmless to guard for), keep the toggle limit in sync.
-    if (addMemberOverlay.classList.contains('show')) refreshRoleToggleLimit();
-});
+loadMembers();
