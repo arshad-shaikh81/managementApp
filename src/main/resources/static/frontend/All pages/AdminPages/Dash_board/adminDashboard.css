@@ -1291,3 +1291,20 @@ img, svg{
     .bar{ width:12px; }
     .dropdown{ position:fixed; left:16px; right:16px; width:200px !important; max-width:none; top:64px; margin-left: 120px }
 }
+/* ---------------- LOADING SPINNER ---------------- */
+.spinner{
+    display:inline-block;
+    width:24px;
+    height:24px;
+    border:3px solid var(--blue-light);
+    border-top-color:var(--blue);
+    border-radius:50%;
+    animation:spin .8s linear infinite;
+}
+@keyframes spin{ to{ transform:rotate(360deg); } }
+.list-state{
+    text-align:center;
+    padding:24px 0;
+    font-size:13.5px;
+    color:var(--text-soft);
+}
