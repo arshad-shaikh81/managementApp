@@ -3,8 +3,13 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");
 // Opening animation: sirf installed app me, har baar app khulne par ek hi baar
 (function () {
     const installed = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
-    if (!installed || sessionStorage.getItem("splashShown") || location.pathname === "/") return;
-    sessionStorage.setItem("splashShown", "1");
+    if (!installed || location.pathname === "/") return;
+
+    // Page badalne par animation wahi se aage chalti hai, beech me katti nahi
+    const start = Number(sessionStorage.getItem("splashStart")) || Date.now();
+    const elapsed = Date.now() - start;
+    if (elapsed >= 1800) return;
+    sessionStorage.setItem("splashStart", start);
 
     const font = document.createElement("link");
     font.rel = "stylesheet";
@@ -27,7 +32,7 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");
     name.querySelector("small").style.cssText = "display:block;margin-top:4px;color:#64748b;" +
         "font-size:11px;font-weight:500;letter-spacing:3px";
 
-    document.body.appendChild(splash);
+    document.documentElement.appendChild(splash);
 
     // Android splash wale size se shuru hokar logo chhota hota hai
     logo.animate(
@@ -41,6 +46,8 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");
     );
     splash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, delay: 1400, fill: "forwards" })
         .onfinish = () => splash.remove();
+
+    splash.getAnimations({ subtree: true }).forEach((a) => (a.currentTime = elapsed));
 })();
 
 ;if (localStorage.getItem('token')) localStorage.setItem('hasLoggedIn', '1');
