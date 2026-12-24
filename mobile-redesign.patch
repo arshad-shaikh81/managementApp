@@ -1,0 +1,183 @@
+diff --git a/src/main/resources/static/frontend/All pages/AdminPages/Admin_members/adminMembers.html b/src/main/resources/static/frontend/All pages/AdminPages/Admin_members/adminMembers.html
+index 5b6895f..24ce992 100644
+--- a/src/main/resources/static/frontend/All pages/AdminPages/Admin_members/adminMembers.html
++++ b/src/main/resources/static/frontend/All pages/AdminPages/Admin_members/adminMembers.html
+@@ -12,6 +12,7 @@
+     <link rel="manifest" href="/manifest.json">
+     <link rel="apple-touch-icon" href="/icon-192.png">
+     <script src="/pwa.js"></script>
++    <link rel="stylesheet" href="../../mobile.css">
+ </head>
+ <body>
+ <div class="app">
+@@ -378,5 +379,6 @@
+ <div id="toastNotification" class="toast-notification"></div>
+
+ <script src="adminMembers.js"></script>
++<script src="../../mobile.js"></script>
+ </body>
+ </html>
+diff --git a/src/main/resources/static/frontend/All pages/AdminPages/Admin_profile/adminProfile.html b/src/main/resources/static/frontend/All pages/AdminPages/Admin_profile/adminProfile.html
+index 17135d6..485fa73 100644
+--- a/src/main/resources/static/frontend/All pages/AdminPages/Admin_profile/adminProfile.html
++++ b/src/main/resources/static/frontend/All pages/AdminPages/Admin_profile/adminProfile.html
+@@ -12,6 +12,7 @@
+     <link rel="manifest" href="/manifest.json">
+     <link rel="apple-touch-icon" href="/icon-192.png">
+     <script src="/pwa.js"></script>
++    <link rel="stylesheet" href="../../mobile.css">
+ </head>
+ <body>
+ <div class="app">
+@@ -275,5 +276,6 @@
+     </main>
+ </div>
+ <script src="adminProfile.js"></script>
++<script src="../../mobile.js"></script>
+ </body>
+ </html>
+\ No newline at end of file
+diff --git a/src/main/resources/static/frontend/All pages/AdminPages/Dash_board/adminDashboard.html b/src/main/resources/static/frontend/All pages/AdminPages/Dash_board/adminDashboard.html
+index ebaa88a..3b3cd2b 100644
+--- a/src/main/resources/static/frontend/All pages/AdminPages/Dash_board/adminDashboard.html
++++ b/src/main/resources/static/frontend/All pages/AdminPages/Dash_board/adminDashboard.html
+@@ -12,6 +12,7 @@
+     <link rel="manifest" href="/manifest.json">
+     <link rel="apple-touch-icon" href="/icon-192.png">
+     <script src="/pwa.js"></script>
++    <link rel="stylesheet" href="../../mobile.css">
+ </head>
+ <body>
+ <div class="app">
+@@ -356,5 +357,6 @@
+ </div>
+
+ <script src="adminDashboard.js"></script>
++<script src="../../mobile.js"></script>
+ </body>
+ </html>
+\ No newline at end of file
+diff --git a/src/main/resources/static/frontend/All pages/ResidentPage/Dashboard/mainDashboard.html b/src/main/resources/static/frontend/All pages/ResidentPage/Dashboard/mainDashboard.html
+index 7e3c25e..8e61954 100644
+--- a/src/main/resources/static/frontend/All pages/ResidentPage/Dashboard/mainDashboard.html
++++ b/src/main/resources/static/frontend/All pages/ResidentPage/Dashboard/mainDashboard.html
+@@ -12,6 +12,7 @@
+     <link rel="manifest" href="/manifest.json">
+     <link rel="apple-touch-icon" href="/icon-192.png">
+     <script src="/pwa.js"></script>
++    <link rel="stylesheet" href="../../mobile.css">
+ </head>
+ <body>
+ <div class="app">
+@@ -358,5 +359,6 @@
+ </div>
+
+ <script src="mainDashboard.js"></script>
++<script src="../../mobile.js"></script>
+ </body>
+ </html>
+\ No newline at end of file
+diff --git a/src/main/resources/static/frontend/All pages/ResidentPage/My_members/myMembers.html b/src/main/resources/static/frontend/All pages/ResidentPage/My_members/myMembers.html
+index b91199a..4c83068 100644
+--- a/src/main/resources/static/frontend/All pages/ResidentPage/My_members/myMembers.html
++++ b/src/main/resources/static/frontend/All pages/ResidentPage/My_members/myMembers.html
+@@ -12,6 +12,7 @@
+     <link rel="manifest" href="/manifest.json">
+     <link rel="apple-touch-icon" href="/icon-192.png">
+     <script src="/pwa.js"></script>
++    <link rel="stylesheet" href="../../mobile.css">
+ </head>
+ <body>
+ <div class="app">
+@@ -276,5 +277,6 @@
+ <div id="toastNotification" class="toast-notification"></div>
+
+ <script src="myMembers.js"></script>
++<script src="../../mobile.js"></script>
+ </body>
+ </html>
+\ No newline at end of file
+diff --git a/src/main/resources/static/frontend/All pages/ResidentPage/My_profile/myProfile.html b/src/main/resources/static/frontend/All pages/ResidentPage/My_profile/myProfile.html
+index 582f256..efac44b 100644
+--- a/src/main/resources/static/frontend/All pages/ResidentPage/My_profile/myProfile.html
++++ b/src/main/resources/static/frontend/All pages/ResidentPage/My_profile/myProfile.html
+@@ -12,6 +12,7 @@
+     <link rel="manifest" href="/manifest.json">
+     <link rel="apple-touch-icon" href="/icon-192.png">
+     <script src="/pwa.js"></script>
++    <link rel="stylesheet" href="../../mobile.css">
+ </head>
+ <body>
+ <div class="app">
+@@ -270,5 +271,6 @@
+     </main>
+ </div>
+ <script src="myProfile.js"></script>
++<script src="../../mobile.js"></script>
+ </body>
+ </html>
+\ No newline at end of file
+diff --git a/src/main/resources/static/frontend/All pages/mobile.css b/src/main/resources/static/frontend/All pages/mobile.css
+new file mode 100644
+index 0000000..b1bc0ee
+--- /dev/null
++++ b/src/main/resources/static/frontend/All pages/mobile.css
+@@ -0,0 +1,34 @@
++/* Futuristic phone theme: admin and resident pages */
++.tabbar{display:none}
++@media (max-width:768px){
++:root{--blue:#35d6ff;--blue-light:#132b4a;--blue-dark:#7ae5ff;--bg:#070b1a;--card:#101830;--border:#243359;--text:#eef4ff;--text-mid:#a9b8da;--text-soft:#7f8fb5;--tan:#33261a;--green:#10322b;--radius:18px;color-scheme:dark}
++body{background:radial-gradient(120% 50% at 50% 0,#172654 0,#070b1a 70%) fixed #070b1a!important;color:var(--text)!important}
++.app,.main{background:transparent!important}
++.main{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important;min-width:0}
++.topbar,.sidebar{background:#0b1228!important;border-color:var(--border)!important;color:var(--text)!important}
++.topbar{border-bottom:1px solid var(--border)!important}
++.stat-card,.panel,.card,.members-card,.team-dash{background:linear-gradient(160deg,#141f3d,#0d1530)!important;border:1px solid var(--border)!important;border-radius:18px!important;color:var(--text)!important;box-shadow:inset 0 1px 0 #35d6ff33!important}
++h1,h2,h3,h4,.stat-value,.uname,.name,.members-title,td,label{color:var(--text)!important}
++.sub,.stat-label,.stat-sub,.urole,.subtitle,.desc,.members-subtitle,th{color:var(--text-mid)!important}
++svg text{fill:var(--text-mid)}
++input,select,textarea,.search{background:#0a1126!important;color:var(--text)!important;border-color:var(--border)!important}
++.search input{border:0!important}
++input,select,textarea{font-size:16px!important}
++.members-table-wrap{overflow-x:auto}
++.members-table th,.members-table tr,.members-table td{background:transparent!important;border-color:var(--border)!important}
++.btn-primary,.btn-add-member,.btn-save,.btn-submit-modal{background:linear-gradient(90deg,#35d6ff,#8b7bff)!important;color:#070b1a!important;border:0!important}
++.view-modal,.edit-modal,.add-modal,.delete-modal{background:#101830!important;border:1px solid var(--border)!important;color:var(--text)!important;max-width:calc(100vw - 24px)!important;max-height:85dvh;overflow-y:auto}
++.site-footer{display:none!important}
++/* Notification and profile pop-ups: same bottom sheet on every page */
++.dropdown.notif-dropdown,.dropdown.user-dropdown{position:fixed!important;left:12px!important;right:12px!important;top:auto!important;bottom:calc(86px + env(safe-area-inset-bottom))!important;width:auto!important;max-width:none!important;margin:0!important;max-height:60dvh;overflow-y:auto;z-index:1000!important;padding:14px!important;background:#121c3a!important;border:1px solid #35d6ff66!important;border-radius:22px!important;box-shadow:0 0 32px #35d6ff33,0 18px 40px #000a!important;text-align:left}
++.dropdown-title,.dropdown-email{color:var(--text-mid)!important;padding:8px 10px!important}
++.dropdown-item{display:flex!important;align-items:center;gap:10px;min-height:48px;color:var(--text)!important;border-radius:12px}
++.dropdown-item:active,.dropdown-item:hover{background:#1c2b52!important}
++.dropdown-item.logout-item,.dropdown-item.logout-item svg{color:#ff7a90!important}
++.notif-empty{color:var(--text-mid)!important;padding:20px;text-align:center}
++/* Bottom tab bar */
++.tabbar{display:flex;position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:90;padding:6px;gap:4px;background:#0d1530f2;border:1px solid var(--border);border-radius:22px;box-shadow:0 10px 30px #0009}
++.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:54px;justify-content:center;border:0;border-radius:16px;background:none;color:#a9b8da;font:600 11px inherit;font-family:inherit}
++.tabbar button.on{color:#35d6ff;background:#132b4a;box-shadow:0 0 16px #35d6ff44}
++button:focus-visible,a:focus-visible{outline:2px solid #35d6ff}
++}
+diff --git a/src/main/resources/static/frontend/All pages/mobile.js b/src/main/resources/static/frontend/All pages/mobile.js
+new file mode 100644
+index 0000000..57b7c50
+--- /dev/null
++++ b/src/main/resources/static/frontend/All pages/mobile.js
+@@ -0,0 +1,18 @@
++// Phone bottom tab bar, built from the sidebar links so both stay in step
++(function () {
++  const links = [...document.querySelectorAll('#nav a')];
++  if (!links.length) return;
++  const bar = document.createElement('nav');
++  bar.className = 'tabbar';
++  links.slice(0, 5).forEach(link => {
++    const tab = document.createElement('button');
++    tab.type = 'button';
++    const icon = link.querySelector('svg');
++    if (icon) tab.appendChild(icon.cloneNode(true));
++    tab.append((link.dataset.name || link.textContent).trim());
++    if (link.classList.contains('active')) tab.className = 'on';
++    tab.addEventListener('click', e => { e.stopPropagation(); link.click(); });
++    bar.appendChild(tab);
++  });
++  document.body.appendChild(bar);
++})();
