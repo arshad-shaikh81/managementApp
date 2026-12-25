@@ -101,21 +101,6 @@ document.addEventListener('click', function(){
 // =====================================================
 // ---------- REAL DATA SOURCE (single source of truth)
 // =====================================================
-const allMembers = [
-    { name: 'Rajesh Sharma',  role: 'Chartered Accountant', flatNo: 'A-101' },
-    { name: 'Priya Menon',    role: 'Software Engineer',    flatNo: 'A-204' },
-    { name: 'Amit Patel',     role: 'Business Owner',       flatNo: 'B-302' },
-    { name: 'Sneha Kulkarni', role: 'Doctor',                flatNo: 'B-105' },
-    { name: 'Vikram Singh',   role: 'Bank Manager',          flatNo: 'C-401' },
-    { name: 'Divya Krishnan', role: 'Marketing Manager',     flatNo: 'C-304' },
-    { name: 'Karan Mehta',    role: 'Architect',             flatNo: 'A-108' },
-    { name: 'Neha Verma',     role: 'Teacher',               flatNo: 'B-205' },
-    { name: 'Sanjay Gupta',   role: 'Retired',               flatNo: 'C-301' },
-    { name: 'Arjun Reddy',    role: 'Product Manager',       flatNo: 'B-201' },
-    { name: 'Fatima Sheikh',  role: 'Lawyer',                flatNo: 'A-401' },
-    { name: 'Rohan Desai',    role: 'Consultant',            flatNo: 'C-107' }
-];
-
 const complaintsData = [
     { title: 'Unauthorized parking in my slot', status: 'Pending' },
     { title: 'Lift not working — Wing B',        status: 'Pending' },
@@ -170,28 +155,9 @@ const chartData = [
 const pendingComplaintsCount = complaintsData.filter(c => c.status === 'Pending').length;
 const latestCollectedMonth = [...chartData].reverse().find(d => d.collected > 0);
 
-document.getElementById('statMembersValue').textContent = allMembers.length;
 document.getElementById('statComplaintsValue').textContent = pendingComplaintsCount;
 document.getElementById('statNoticesValue').textContent = allNotices.length + (allNotices.length > 5 ? '+' : '');
 document.getElementById('statCollectionValue').textContent = '₹' + latestCollectedMonth.collected.toLocaleString('en-IN');
-
-// Total Members card ko real DB count se overwrite karta hai (upar wala
-// allMembers.length sirf fallback hai jab tak real data aa nahi jaata,
-// taaki card khaali na dikhe).
-(async function loadRealMemberCount(){
-    const token = localStorage.getItem('token');
-    if (!token) return;
-    try {
-        const res = await fetch('https://managementapp-38ex.onrender.com/api/members', {
-            headers: { 'Authorization': 'Bearer ' + token }
-        });
-        if (!res.ok) return;
-        const members = await res.json();
-        document.getElementById('statMembersValue').textContent = members.length;
-    } catch (err) {
-        // Fetch fail ho jaaye toh fallback count hi dikhta rahega
-    }
-})();
 
 document.querySelectorAll('.stat-card').forEach((card, i) => {
     card.style.animationDelay = (i * 0.09) + 's';
@@ -386,20 +352,49 @@ activities.forEach((a, i) => {
 // =====================================================
 // ---------- Recent Members (real member list, top 5)
 // =====================================================
-const recentMembers = allMembers.slice(0, 5);
-const membersList = document.getElementById('membersList');
-recentMembers.forEach((m, i) => {
-    const initials = m.name.split(' ').map(w => w[0]).join('');
-    membersList.innerHTML += `
-      <div class="item item-center" style="animation-delay:${i * 0.06}s">
-        <div class="item-icon">${initials}</div>
-        <div class="item-body">
-          <p class="title-bold">${m.name}</p>
-          <span>${m.role}</span>
-        </div>
-        <span class="tag">${m.flatNo}</span>
-      </div>`;
-});
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+(async function loadMembers() {
+    const countEl = document.getElementById('statMembersValue');
+    const listEl = document.getElementById('membersList');
+    const spinner = '<span class="spinner" role="status" aria-label="Loading"></span>';
+
+    countEl.innerHTML = spinner;
+    listEl.innerHTML = `<div class="list-state">${spinner}</div>`;
+
+    try {
+        const token = localStorage.getItem('token');
+        if (!token) throw new Error('Not logged in');
+
+        const res = await fetch('https://managementapp-38ex.onrender.com/api/members', {
+            headers: { 'Authorization': 'Bearer ' + token }
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const members = await res.json();
+
+        countEl.textContent = members.length;
+
+        // Newest first: a higher id means the member was added later
+        const recent = [...members].sort((a, b) => b.id - a.id).slice(0, 5);
+
+        listEl.innerHTML = recent.map((m, i) => `
+              <div class="item item-center" style="animation-delay:${i * 0.06}s">
+                <div class="item-icon">${escapeHtml(getAvatarInitials(m.name))}</div>
+                <div class="item-body">
+                  <p class="title-bold">${escapeHtml(m.name)}</p>
+                  <span>${escapeHtml(m.role)}</span>
+                </div>
+                ${m.flat ? `<span class="tag">${escapeHtml(m.flat)}</span>` : ''}
+              </div>`).join('') || '<div class="list-state">No members yet</div>';
+    } catch (err) {
+        countEl.textContent = '—';
+        listEl.innerHTML = '<div class="list-state">Could not load members. Please refresh.</div>';
+    }
+})();
+
 
 // =====================================================
 // ---------- Latest Notices (real notices list, top 5)
