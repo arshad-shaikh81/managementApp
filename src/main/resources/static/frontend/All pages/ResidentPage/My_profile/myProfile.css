@@ -840,3 +840,15 @@ input.input-error {
         transform: translateY(0);
     }
 }
+
+/* Phone: notification and profile popups, same size as admin dashboard */
+@media (max-width: 700px) {
+    .dropdown {
+        position: fixed;
+        top: 64px;
+        left: auto;
+        right: 16px;
+        width: 200px !important;
+        margin-left: 0;
+    }
+}

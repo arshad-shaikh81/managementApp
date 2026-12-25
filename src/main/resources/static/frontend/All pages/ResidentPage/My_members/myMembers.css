@@ -942,3 +942,15 @@ img, svg { max-width: 100%; }
     .view-row-left { font-size: 12px; gap: 8px; }
     .view-row-right { font-size: 12.5px; }
 }
+
+/* Phone: notification and profile popups, same size as admin dashboard */
+@media (max-width: 700px) {
+    .dropdown {
+        position: fixed;
+        top: 64px;
+        left: auto;
+        right: 16px;
+        width: 200px !important;
+        margin-left: 0;
+    }
+}
